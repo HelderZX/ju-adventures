@@ -1,0 +1,10 @@
+state = "run";
+run_speed = 1;
+jump_speed = 4;
+swim_speed = 3;
+grv = .25;
+vsp = 0;
+hsp = 0;
+x_start = 64;
+bubble = false;
+dead = false;

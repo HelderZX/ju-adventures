@@ -23,11 +23,20 @@ NAMES = ['player_run', 'player_jump', 'player_swim', 'pidgeon', 'fish1', 'fish2'
          'bg2', 'bg2_1', 'bg2_back', 'bg2_cover', 'bg3', 'bg3_back', 'bg3_bubbles', 'bg3_shine1',
          *(f'obstacle_{w}{i}' for w in ('desert', 'florest') for i in range(1, 5))]
 
+# Os azuis da água, do mais escuro ao mais claro
+WATER = [(0x00, 0xaf, 0xe9, 255), (0x00, 0xcd, 0xf9, 255), (0x4e, 0xf6, 0xff, 255), (0x94, 0xfd, 0xff, 255)]
+
 
 def main():
     sprites = {n: frames(n) for n in NAMES}
     for i in range(1, 5):
         sprites[f'obstacle_ocean{i}'] = [ocean_obstacle(i)]
+    # A água do jogo GameMaker: o desenho original sem a margem vazia, e o mesmo um tom acima para a luz que passa
+    wave = sprites['water'][0].crop((0, 44, 32, 64))
+    up = dict(zip(WATER, WATER[1:] + [(255, 255, 255, 255)]))
+    light = wave.copy()
+    light.putdata([up.get(p, p) for p in wave.getdata()])
+    sprites.update(wave=[wave], wave_light=[light])
     sprites.update({k: [v] for k, v in scenery().items()})
     sprites.update(pieces())
     sprites.update(interface())

@@ -96,7 +96,8 @@ function ja_art_init() {
 	ja_art_add("touch_bubble", spr_touch_bubble);
 	ja_art_add("touch_down", spr_touch_down);
 	ja_art_add("touch_up", spr_touch_up);
-	ja_art_add("water", spr_water);
+	ja_art_add("wave", spr_wave);
+	ja_art_add("wave_light", spr_wave_light);
 	// Cada letra: o quadro no desenho das letras e a largura
 	global.letters = {};
 	global.letters[$ "c97"] = [0, 4];  // a

@@ -958,8 +958,14 @@
     },
     {
       "id": {
-        "name": "spr_water",
-        "path": "sprites/spr_water/spr_water.yy",
+        "name": "spr_wave",
+        "path": "sprites/spr_wave/spr_wave.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_wave_light",
+        "path": "sprites/spr_wave_light/spr_wave_light.yy",
       },
     },
   ],

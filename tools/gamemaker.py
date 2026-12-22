@@ -24,14 +24,14 @@ IDE = '2024.14.4.222'
 TOOL = Path(r'C:\Program Files\GameMaker\packages\project-tool-win-x64\ProjectTool.exe')
 
 # Desenhos da versão web que o jogo não usa
-SKIP = {'icon_play', 'button_shake', 'button_still'}
+SKIP = {'icon_play', 'button_shake', 'button_still', 'water'}
 
 # Por onde roda a Julia: o centro do corpo
 ORIGINS = {'player_run': (16, 16), 'player_jump': (16, 16), 'player_swim': (17, 14)}
 
 
 def folder(name):
-    if name.startswith(('bg', 'forest_', 'menu_', 'water')):
+    if name.startswith(('bg', 'forest_', 'menu_', 'wave')):
         return 'cenario'
     if name.startswith(('ground_', 'deep_', 'buried_', 'decor_')):
         return 'chao'

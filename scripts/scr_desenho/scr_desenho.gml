@@ -266,11 +266,48 @@ function ja_ring(px, py, big) {
 	ja_rect(px + 3, py + 1, 1, 2, 0xffffff);
 }
 
-// A superfície: a onda original, a balançar
-function ja_water(left, sea_y, back) {
-	var drift = floor(left + global.frame * (back ? 0.15 : -0.2) + (back ? 13 : 0));
-	var py = sea_y - 64 + ja_round(sin(global.frame / 28 + back * 2)) - back * 2;
-	for (var px = -(((drift mod 32) + 32) mod 32); px < VW; px += 32) ja_draw("water", 0, px, py);
+// A superfície, entre as colunas a e b: o desenho original da água, levado por uma onda que anda. Cada coluna
+// sobe e desce com a onda, em faixas de quatro linhas, um pouco menos e um pouco mais tarde à medida que desce;
+// as cristas levam um pixel de espuma e atrás de cada uma passa uma faixa de luz, um tom acima.
+function ja_water(left, sea_y, back, a, b) {
+	var turn = 2 * pi * (global.frame mod 120) / 120 + back * 2;
+	// A altura da onda de meio em meio pixel; repete-se de 46 em 46
+	var tab = array_create(92);
+	for (var i = 0; i < 92; i++) tab[i] = 1.6 * sin(pi * i / 46 - turn) + 0.9 * sin(pi * i / 23 + 2 * turn);
+	var top = sea_y - 20 - back * 2;
+	var lx = floor(left) + back * 13;
+	var centre = 46 * (pi / 2 + turn - 0.9) / (2 * pi);
+	a = max(0, floor(a));
+	b = min(VW, ceil(b));
+	for (var px = a; px < b; px++) {
+		var wx = px + lx;
+		var col = wx mod 32;
+		// As linhas do desenho que a luz apanha nesta coluna: quatro seguidas, de 23 em 23
+		var from = (((centre - wx - 3.92) mod 46) + 46) mod 46 / 2;
+		for (var n = 0; n < 6; n++) {
+			var y0 = n == 0 ? -3 : n * 4 - 3;
+			var y1 = n == 5 ? 19 : n * 4;
+			var deep = n == 0 ? 0 : y0 + 1;
+			var s0 = y0 + round(tab[(wx * 2 + deep * 3) mod 92] * (1 - deep / 50));
+			var s1 = s0 + y1 - y0;
+			if (s0 < 0) { y0 -= s0; s0 = 0; }
+			if (s1 > 19) {
+				// abaixo do desenho continua a última linha dele
+				var over = min(s1 - 19, s1 - s0 + 1);
+				ja_part("wave", col, 19, 1, 1, px, top + y1 - over + 1, 1, over);
+				s1 = 19;
+			}
+			if (s1 < s0) continue;
+			ja_part("wave", col, s0, 1, s1 - s0 + 1, px, top + y0, 1, s1 - s0 + 1);
+			for (var run = from; run > -4; run -= 23) {
+				var lo = max(s0, ceil(run), 2);
+				var hi = min(s1, floor(run + 3.92), 18);
+				if (hi >= lo) ja_part("wave_light", col, lo, 1, hi - lo + 1, px, top + y0 + lo - s0, 1, hi - lo + 1);
+			}
+		}
+		var h = tab[(wx * 2) mod 92];
+		if (h > 1.3) ja_rect(px, top + 1 - round(h), 1, 1, 0xffffff, global.alpha);
+	}
 }
 
 function ja_draw_game() {
@@ -290,7 +327,7 @@ function ja_draw_game() {
 	if (sea_y > 0) ja_sky(ja_land_world(c, g.scroll + JULIA_X), g.scroll + 500, ja_land_top(), cam);
 	for (var i = 0; i < many; i++) {
 		ja_clip(seas[i][0] - 4, seas[i][1] + 4, 0);
-		if (sea_y > -20) ja_water(left, sea_y, 1);
+		if (sea_y > -20) ja_water(left, sea_y, 1, seas[i][0] - 4, seas[i][1] + 4);
 		ja_sea(g.scroll, sea_y, seas[i][0] - 4, seas[i][1] + 4);
 		ja_clip_off();
 	}
@@ -315,7 +352,7 @@ function ja_draw_game() {
 		for (var i = 0; i < many; i++) {
 			if (seas[i][1] <= seas[i][0]) continue;
 			ja_clip(seas[i][0], seas[i][1], 0);
-			ja_water(left, sea_y, 0);
+			ja_water(left, sea_y, 0, seas[i][0], seas[i][1]);
 			ja_clip_off();
 		}
 		global.alpha = 1;

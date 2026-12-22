@@ -171,7 +171,7 @@ function ja_test_marathon() {
 	var games = ja_test_number("JA_QUANTOS", 300);
 	var steps = 0, best = 0, deepest = 0, pauses = 0;
 	var causes = {};
-	var worlds = array_create(20, 0);
+	var worlds = [];
 	for (var run = 0; run < games; run++) {
 		global.asked_seed = run + 1;
 		ja_new_game();
@@ -192,7 +192,8 @@ function ja_test_marathon() {
 		steps += n;
 		best = max(best, G.points);
 		deepest = max(deepest, G.world);
-		worlds[max(0, G.world)]++;
+		var w = max(0, G.world);
+		worlds[w] = (w < array_length(worlds) ? worlds[w] : 0) + 1;
 		var why = G.why == "" ? "viva" : G.why;
 		causes[$ why] = (causes[$ why] ?? 0) + 1;
 	}

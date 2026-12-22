@@ -110,6 +110,7 @@ function ja_ground(c, left, cam) {
 	for (var i = floor(left / TILE) - 1; i * TILE < left + VW + TILE; i++) {
 		if (ja_piece(c, i) == undefined) ja_pit(c, i, i * TILE - lx, cam);
 	}
+	ja_shore(c, left, cam, true);
 	for (var i = floor(left / TILE); i * TILE < left + VW; i++) {
 		var p = ja_piece(c, i);
 		var px = i * TILE - lx;
@@ -134,14 +135,32 @@ function ja_ground(c, left, cam) {
 			}
 		}
 	}
-	// Onde o fundo do mar chega à parede de terra, a areia amontoa-se contra ela em vez de acabar num corte
+	ja_shore(c, left, cam, false);
+}
+
+// Onde o fundo do mar chega à parede de terra. Por trás do chão (behind), o fundo continua três pixels para
+// dentro da parede, que tem o contorno recortado e deixava ver o cenário numa fresta de alto a baixo. Por cima,
+// a areia amontoa-se contra a parede em vez de acabar num corte.
+function ja_shore(c, left, cam, behind) {
+	var lx = floor(left);
 	for (var i = floor(left / TILE) - 1; i * TILE < left + VW + TILE; i++) {
 		var lv = ja_level(c, i);
 		if (lv < 0 || !ja_leg_at(c, i * TILE).sea) continue;
 		for (var side = -1; side <= 1; side += 2) {
 			if (ja_level(c, i + side) < 0 || ja_leg_at(c, (i + side) * TILE).sea) continue;
 			var wall = (side > 0 ? (i + 1) * TILE : i * TILE) - lx;
-			var top = SEA + GROUND - STEP * lv - 9 - ly;
+			var top = SEA + GROUND - STEP * lv - 9 - floor(cam);
+			if (behind) {
+				var gx = side > 0 ? wall : wall - 3;
+				// as cores do fundo já com o véu azul da água, que não chega a estas colunas
+				ja_rect(gx, top - global.heap[0], 3, 1, 0x103138);
+				ja_rect(gx, top - global.heap[0] + 1, 3, 1, 0xbfe4f2);
+				ja_rect(gx, top - global.heap[0] + 2, 3, global.heap[0] + 9, 0xa7cfe1);
+				ja_rect(gx, top + 11, 3, 3, 0x8fbad2);
+				ja_rect(gx, top + 14, 3, 3, 0x7ba8c3);
+				ja_rect(gx, top + 17, 3, VH, 0x386084);
+				continue;
+			}
 			for (var k = 0; k < 16; k++) {
 				var tall = global.heap[k];
 				var hx = side > 0 ? wall - 1 - k : wall + k;
@@ -171,7 +190,8 @@ function ja_pit(c, i, px, cam) {
 	for (var k = (i == a ? -4 : 0); k < TILE + (i == b ? 4 : 0); k += 2) {
 		var side = k < 0 || k >= TILE;
 		var jag = side ? 0 : global.jag[k div 2];
-		ja_rect(px + k, py - 3, 2, jag + 5, edge); // o contorno do chão fica 3 pixels acima
+		// Só por baixo das paredes o escuro sobe até ao contorno do chão; a boca do buraco fica aberta
+		if (side) ja_rect(px + k, py - 3, 2, jag + 5, edge);
 		if (!side) ja_rect(px + k, py + jag, 2, 2, 0x131313);
 		ja_rect(px + k, py + jag + 2, 2, 4, edge);
 		ja_rect(px + k, py + jag + 6, 2, 7, c1);

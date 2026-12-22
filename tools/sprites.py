@@ -49,7 +49,7 @@ def main():
             row = max(row, img.height)
         atlas[name] = {'w': w, 'h': h, 'f': spots}
     sheet.crop((0, 0, size, y + row)).save(f'{WEB}/sprites.png', optimize=True)
-    with open(f'{WEB}/sprites.js', 'w') as out:
+    with open(f'{WEB}/sprites.js', 'w', encoding='utf-8', newline='\n') as out:
         out.write('// Gerado por tools/sprites.py\nconst ATLAS = ' + json.dumps(atlas, separators=(',', ':'))
                   + '\nconst LETTERS = ' + json.dumps(dict(zip(CHARS, enumerate(widths))), ensure_ascii=False, separators=(',', ':')) + '\n')
     print('folha', size, y + row)

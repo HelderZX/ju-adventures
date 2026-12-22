@@ -1,2 +1,0 @@
-father = noone;
-theme = "ocean";

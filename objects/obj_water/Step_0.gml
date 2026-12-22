@@ -1,1 +1,0 @@
-if(scr_path(global.vel)) instance_destroy();

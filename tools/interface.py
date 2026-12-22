@@ -176,7 +176,7 @@ def scoreboard(theme):
     return img
 
 
-FRUIT = {p[:3] for p in frames('grape')[0].get_flattened_data() if p[3] and max(p[:3]) > 40}
+FRUIT = {p[:3] for p in frames('grape')[0].getdata() if p[3] and max(p[:3]) > 40}
 
 # Enfeites sem perigo: ficam deitados na faixa de cima do chão
 DECOR = {

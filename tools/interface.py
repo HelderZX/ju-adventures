@@ -25,8 +25,10 @@ def panel(w, h):
     base = frames('button')[0]
     img = Image.new('RGBA', (w, h))
     bw, bh, c = base.width, base.height, 10
+    dark = [sum(sum(base.getpixel((x, y))[:3]) for x in range(c, bw - c)) for y in range(c, bh - c)]
+    plain = c + dark.index(max(dark))  # uma linha de madeira sem junta, para as tábuas dos quadros serem mais largas
     for y in range(h):
-        sy = y if y < c else bh - (h - y) if y >= h - c else c + (y - c) % (bh - 2 * c)
+        sy = y if y < c else bh - (h - y) if y >= h - c else (plain if h > bh and (y - c) % 16 > 7 else c + (y - c) % 16 % (bh - 2 * c))
         for x in range(w):
             sx = x if x < c else bw - (w - x) if x >= w - c else c + (x - c) % (bw - 2 * c)
             img.putpixel((x, y), base.getpixel((sx, sy)))
@@ -84,14 +86,14 @@ def touch(kind):
     """Botão redondo para o polegar: translúcido, para se ver o jogo por baixo; aceso quando se carrega."""
     size = 56
     out = []
-    for lit in (False, True):
+    for lit, ring in ((False, '#ffffff'), (True, '#ffffff'), (False, '#ffc825')):
         img = Image.new('RGBA', (size, size))
         mid = (size - 1) / 2
         for y in range(size):
             for x in range(size):
                 d = math.hypot(x - mid, y - mid)
                 if d < 27.6:
-                    img.putpixel((x, y), rgb('#131313', 190) if d > 26.4 else rgb('#ffffff', 235) if d > 24.4
+                    img.putpixel((x, y), rgb('#131313', 190) if d > 26.4 else rgb(ring, 235) if d > (24.4 if ring == '#ffffff' else 22.4)
                                  else (rgb('#ffc825', 190) if lit else rgb('#131313', 84)))
         if kind == 'bubble':
             b = frames('bubble')[0]

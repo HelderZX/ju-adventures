@@ -19,14 +19,14 @@ const AIR = 32 // passos que dura um salto no mesmo nível
 const SWIM = 3
 const COYOTE = 5 // passos em que ainda se salta depois de sair da borda
 const BUFFER = 8 // passos em que se lembra um toque dado cedo demais
-const BUBBLE_TIME = 600
+const BUBBLE_TIME = 480
 const GRAPES_TO_POWER = 10
 const WORLDS = ['desert', 'ocean', 'florest', 'ocean']
-const SPEEDS = [2, 2.25, 2.5, 2.7, 2.9, 3.1, 3.25, 3.4, 3.5] // o último é o limite
+const SPEEDS = [2, 2.25, 2.5, 2.75, 3, 3.25, 3.45, 3.65, 3.85, 4] // o último é o limite
 const LAST_SPEED = SPEEDS.length - 1
 
 // Caixas de choque, a contar do centro do desenho: esquerda, cima, direita, baixo
-const BODY = { land: [-6, -11, 6, 15], swim: [-11, -5, 11, 6] }
+const BODY = { land: [-5, -11, 5, 13], swim: [-11, -5, 11, 6] }
 const OBSTACLES = {
   desert: [[-4, -14, 4, 0], [-4, -20, 4, 0], [-4, -16, 8, 0], [-5, -20, 6, 0]],
   florest: [[-6, -15, 6, 0], [-6, -17, 6, 0], [-6, -20, 6, 0], [-6, -15, 6, 0]],
@@ -68,6 +68,7 @@ class Course {
     this.seed = seed >>> 0
     this.levels = [] // nível de cada bloco; null é um buraco
     this.stains = []
+    this.owner = [] // a que mundo pertence cada bloco
     this.legs = [] // um por mundo atravessado
     this.things = [] // obstáculos, inimigos, uvas e enfeites, por ordem
     this.addLeg()
@@ -77,8 +78,11 @@ class Course {
 
   legAt(x) {
     const i = Math.max(0, Math.floor(x / TILE))
-    for (let n = this.legs.length - 1; n >= 0; n--) if (i >= this.legs[n].from) return this.legs[n]
-    return this.legs[0]
+    if (this.owner[i]) return this.owner[i]
+    let n = this.legs.length - 1
+    while (n > 0 && i < this.legs[n].from) n--
+    if (i < this.levels.length) this.owner[i] = this.legs[n]
+    return this.legs[n]
   }
 
   // Sobe aos poucos nos primeiros blocos de cada mundo
@@ -114,7 +118,7 @@ class Course {
     const speed = SPEEDS[Math.min(n, LAST_SPEED)]
     const sea = world === 'ocean'
     const seconds = n === 0 ? 24 : sea ? 24 : 28
-    const leg = { n, world, sea, speed, from: this.levels.length, size: Math.round(speed * 60 * seconds / TILE), hard: clamp(0.25 + n * 0.11, 0, 1) }
+    const leg = { n, world, sea, speed, from: this.levels.length, size: Math.round(speed * 60 * seconds / TILE), hard: clamp(0.12 + n * 0.1, 0, 1) }
     this.legs.push(leg)
     const rnd = random(this.seed ^ Math.imul(n + 1, 0x9e3779b1))
     if (sea) {
@@ -132,7 +136,7 @@ class Course {
   // ---------- Terra ----------
 
   // Passos que se dão a quem joga entre cair de um salto e ter de dar o seguinte
-  react(leg) { return Math.round(mix(28, 15, leg.hard)) }
+  react(leg) { return Math.round(mix(32, 11, leg.hard)) }
 
   routeLand(leg, rnd) {
     const v = leg.speed
@@ -252,12 +256,13 @@ class Course {
         const zone = zoneAt(x)
         if (zone.calm) {
           const stop = Math.min(b, zone.to * TILE)
-          if (stop - free > 5 * TILE && rnd.chance(0.65)) this.line(Math.max(a + 24, free + 16), stop - 24, y, rnd)
+          if (stop - free > 5 * TILE && rnd.chance(mix(0.7, 0.4, leg.hard))) this.line(Math.max(a + 24, free + 16), stop - 24, y, rnd)
           free = Math.max(free, zone.to * TILE)
           if (zone.to * TILE >= b) break
           continue
         }
-        x += rnd.range(0, mix(7, 1, zone.tension)) * TILE * rnd()
+        if (leg.n === 0) x += rnd.range(1, 4) * TILE
+        x += rnd.range(0, mix(8, 0.5, zone.tension)) * TILE * rnd()
         x = Math.ceil(x / 8) * 8
         if (x > limit) break
         const roll = rnd()
@@ -270,7 +275,7 @@ class Course {
         } else {
           const wide = v >= 2.5 && zone.tension > 0.45 && x + 16 <= limit && x + 36 < b && rnd.chance(0.35)
           const small = [0, 2, leg.world === 'florest' ? 3 : 0, 1]
-          const kind = leg.n === 0 ? rnd.pick([0, 0, 2, 1]) : wide ? rnd.pick(small.slice(0, 2)) : rnd.int(0, 3)
+          const kind = leg.n === 0 ? rnd.pick([0, 0, 2]) : wide ? rnd.pick(small.slice(0, 2)) : rnd.int(0, 3)
           this.obstacle(leg.world, x, y, wide && leg.world === 'florest' ? rnd.pick([0, 1, 3]) : kind)
           if (wide) this.obstacle(leg.world, x + 16, y, 0)
           this.arc(x + (wide ? 8 : 0), run.level, v, leg, rnd, 0.4)
@@ -284,10 +289,10 @@ class Course {
 
   // Uvas ao longo do salto certo por cima de x
   arc(x, level, v, leg, rnd, chance) {
-    if (!rnd.chance(chance)) return
+    if (!rnd.chance(chance * mix(1.25, 0.6, leg.hard))) return
     const ts = rnd.chance(0.5) ? [8, 16, 24] : [5, 12, 20, 27]
     const list = ts.map((t) => ({ type: 'grape', x: x + (t - 16) * v, y: GROUND - STEP * level - 17 - rise(t) }))
-    if (list.every((g) => this.roomFor(g))) this.things.push(...list)
+    if (list.every((g) => g.x < leg.to * TILE - 8 && this.roomFor(g))) this.things.push(...list)
   }
 
   // Uvas em fila, a acompanhar o chão
@@ -371,7 +376,7 @@ class Course {
       const frames = rnd.range(mix(85, 60, leg.hard), 100)
       const to = x + frames * v
       if (to > calmFrom) break
-      const room = mix(38, 25, b * leg.hard)
+      const room = mix(38, 21, b * leg.hard)
       const low = this.highest(x - TILE, to + TILE) - 14 - room
       const reach = 1.15 * frames
       const high = SEA + 14 + room
@@ -399,14 +404,14 @@ class Course {
     let next = leg.lane[1][0] + 40
     for (const z of leg.zones) {
       if (z.calm) {
-        this.swimLine(leg, z.x + 20, z.to, rnd)
+        if (rnd.chance(mix(1, 0.6, leg.hard))) this.swimLine(leg, z.x + 20, z.to, rnd)
         next = Math.max(next, z.to)
         continue
       }
-      let grapes = rnd.chance(0.45)
+      let grapes = rnd.chance(mix(0.5, 0.25, leg.hard))
       while (next < z.to) {
         const x = next
-        next += mix(96, 46, z.tension) * v * rnd.range(0.85, 1.2)
+        next += mix(96, 38, z.tension) * v * rnd.range(0.85, 1.2)
         const y = this.laneAt(leg, x)
         const name = rnd.pick(['fish1', 'fish2', 'fish3', 'fish4'].filter((f) => f !== last))
         last = name
@@ -546,7 +551,7 @@ function stepJulia(course, j, scroll, v, input) {
     j.vy += (want - j.vy) * 0.35
     j.y += j.vy
     if (j.y < SEA + 12) { j.y = SEA + 12; j.vy = Math.max(0, j.vy) }
-    const floor = course.highest(x - 9, x + 28)
+    const floor = course.highest(Math.max(x - 9, leg.from * TILE), x + 28)
     // Um degrau no fundo do mar empurra para cima em vez de travar
     if (floor !== null && j.y > floor - 10) { j.y = Math.max(floor - 10, j.y - 4 - Math.max(0, j.vy)); j.vy = Math.min(0, j.vy) }
     return what

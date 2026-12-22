@@ -85,7 +85,7 @@ function faults(course, legs) {
     const p = course.piece(i)
     const leg = course.legAt(i * TILE)
     const level = course.levels[i]
-    if (level === undefined) say('bloco por criar', i * TILE)
+    if (level === undefined) { say('bloco por criar', i * TILE); continue }
     if (level === null) {
       if (leg.sea) say('buraco no mar', i * TILE)
       continue
@@ -110,6 +110,8 @@ function faults(course, legs) {
       if (kind === 'step' && level === 0) say('degrau no nível 0', i * TILE)
     }
   }
+  const solid = course.things.filter((t) => t.type === 'obstacle')
+  const near = (x, reach) => solid.slice(G.firstAt(solid, x - reach), G.firstAt(solid, x + reach))
   const boxOf = (t) => OBSTACLES[t.world][t.kind]
   for (const t of course.things) {
     if (t.x >= end * TILE) break
@@ -125,7 +127,7 @@ function faults(course, legs) {
         if (g !== null && t.y + 7 > g - 3) say('uva enterrada', t.x)
       }
       if (t.y < 40 || (course.legAt(t.x).sea ? t.y < SEA + 8 : t.y > GROUND)) say('uva fora do alcance', t.x)
-      for (const o of course.near(t.x, 30)) {
+      for (const o of near(t.x, 30)) {
         if (o.type !== 'obstacle') continue
         const b = boxOf(o)
         if (t.x + 7 > o.x + b[0] && t.x - 7 < o.x + b[2] && t.y + 7 > o.y + b[1]) say('uva dentro de um obstáculo', t.x)
@@ -145,7 +147,7 @@ function faults(course, legs) {
         if (g !== null && (t.name === 'pidgeon') !== sea && at.y + kind.box[3] > g) { say('inimigo dentro do chão', t.x); break }
         if (sea && t.name !== 'pidgeon' && at.y + kind.box[1] < SEA) { say('peixe fora de água', t.x); break }
         let hit = false
-        for (const o of course.near(at.x, 50)) {
+        for (const o of near(at.x, 50)) {
           if (o.type !== 'obstacle') continue
           const b = boxOf(o)
           if (at.x + kind.box[2] > o.x + b[0] && at.x + kind.box[0] < o.x + b[2] && at.y + kind.box[3] > o.y + b[1]) hit = true
@@ -155,6 +157,35 @@ function faults(course, legs) {
     }
   }
   return out
+}
+
+// Estraga percursos de propósito, para saber que o verificador dá mesmo pelos defeitos
+function selfTest() {
+  const make = (spoil) => {
+    const c = new Course(77)
+    while (c.legs.length <= 3) c.addLeg()
+    c.extend(c.legs[3].from * TILE + 900)
+    spoil(c)
+    return c
+  }
+  const wall = (c, x, from, to) => { for (let y = from; y <= to; y += 12) c.things.push({ type: 'obstacle', world: 'desert', kind: 1, x, y }); c.things.sort((a, b) => a.x - b.x) }
+  const cases = {
+    'percurso bom': [make(() => {}), true, 0],
+    'buraco largo demais': [make((c) => { for (let i = 14; i < 22; i++) c.levels[i] = null }), false, null],
+    'parede sem passagem em terra': [make((c) => wall(c, 14 * TILE, 60, 209)), false, null],
+    'parede sem passagem no mar': [make((c) => wall(c, (c.legs[1].from + 14) * TILE, SEA, SEA + 209)), false, null],
+    'falha no chão': [make((c) => { c.levels[50] = undefined }), null, 1],
+    'peça trocada': [make((c) => { const old = c.piece.bind(c); c.piece = (i) => { const p = old(i); if (i === 5) p.left = ['cliff', '']; return p } }), null, 1],
+    'obstáculo a flutuar': [make((c) => { c.things.find((t) => t.type === 'obstacle').y -= 6 }), null, 1],
+    'uva enterrada': [make((c) => { c.things.find((t) => t.type === 'grape').y += 90 }), null, 1],
+  }
+  const wrong = []
+  for (const [name, [c, ok, bad]] of Object.entries(cases)) {
+    if (ok !== null && passable(c, 3, 0).ok !== ok) wrong.push(name)
+    if (bad !== null && (faults(c, 3).length > 0) !== (bad > 0)) wrong.push(name)
+  }
+  console.log(wrong.length ? `O VERIFICADOR FALHA EM: ${wrong.join(', ')}` : `Verificador: apanhou os ${Object.keys(cases).length - 1} percursos estragados de propósito`)
+  return wrong.length === 0
 }
 
 function run({ from, count, legs }) {
@@ -183,6 +214,7 @@ function run({ from, count, legs }) {
 
 if (!isMainThread) parentPort.postMessage({ done: run(workerData) })
 else if (require.main === module) {
+  if (!selfTest()) process.exit(1)
   const count = +(process.argv[2] || 200)
   const legs = +(process.argv[3] || 12)
   const from = +(process.argv[4] || 1)

@@ -138,7 +138,7 @@ function newGame() {
   room = 'game'
   game = {
     course: new Course(seed), seed, j: newJulia(), scroll: 0, v: 0, steps: 0,
-    grapes: 0, power: 0, safe: 0, cam: landTop(), camV: 0, off: offset(),
+    grapes: 0, power: 0, safe: 0, leaving: false, cam: landTop(), camV: 0, off: offset(),
     bits: [], pops: [], splashes: [], bubbles: [], alerts: new Set(),
     run: 0, jumpFrame: 0, swim: 0, angle: 0, bubbleFrame: 0, fullFrame: 0,
     dead: 0, end: 0, shake: 0, freeze: 0, flash: 0, paused: false, resume: 0,
@@ -268,12 +268,17 @@ function ahead(right) {
 // A câmara acompanha a Julia ao mergulhar e ao subir, com arranque e travagem suaves
 function moveCamera() {
   const g = game
-  const wet = g.j.state === 'swim' || g.j.state === 'lift' || (g.course.legAt(g.scroll + g.j.x).sea && g.j.y > GROUND - 30)
+  const sea = g.course.legAt(g.scroll + g.j.x).sea
+  if (g.j.state === 'lift') g.leaving = true
+  else if (!sea) g.leaving = false
+  // Só começa a descer quando a Julia já vai a cair para a água, e não volta atrás
+  const wet = sea && !g.leaving && (g.j.state === 'swim' || (!g.j.coyote && !g.j.ground && g.j.vy >= 0 && g.j.y > GROUND - 30))
   let goal = wet ? SEA : landTop()
   // Ao sair da água sobe com a Julia, para já se ver a margem quando ela salta
   if (g.j.state === 'lift') {
     const l = g.j.lift
     goal = Math.min(g.cam, mix(SEA, landTop(), smooth((g.scroll + g.j.x - l.x) / (l.to - l.x) * 1.12)))
+    goal = Math.max(goal, g.j.y + 34 - viewH)
     g.camV = goal - g.cam
     g.cam = goal
     return
@@ -293,7 +298,8 @@ function takeGrape(t) {
   t.gone = true
   g.grapes++
   g.pops.push({ x: t.x, y: t.y, f: 0 })
-  if (g.power < GRAPES_TO_POWER && ++g.power === GRAPES_TO_POWER) { sounds.full(); vibrate(30) } else sounds.grape()
+  // Com a bolha à volta as uvas dão pontos, mas a barra só volta a encher depois
+  if (!g.j.bubble && g.power < GRAPES_TO_POWER && ++g.power === GRAPES_TO_POWER) { sounds.full(); vibrate(30) } else sounds.grape()
 }
 
 const SCRAPS = {
@@ -579,7 +585,7 @@ function julia(x, y) {
   ctx.restore()
 }
 
-function bubble(x, y) {
+function bubble(x, y, back) {
   const g = game
   const left = g.j.bubble
   if (!left || g.dead) return
@@ -587,9 +593,12 @@ function bubble(x, y) {
   // Nos últimos segundos pisca, cada vez mais depressa
   const show = left > 150 || frame % (left > 60 ? 16 : 8) < (left > 60 ? 10 : 4)
   if (!show) return
-  ctx.globalAlpha = 0.42
-  draw('bubble_colors', f, x - 22, y - 22)
-  ctx.globalAlpha = 1
+  if (back) {
+    ctx.globalAlpha = 0.6
+    draw('bubble_colors', f, x - 22, y - 22)
+    ctx.globalAlpha = 1
+    return
+  }
   draw('bubble', f, x - 22, y - 22)
   draw('bubble_bright', f, x - 22, y - 22)
 }
@@ -650,8 +659,9 @@ function drawGame() {
   things(course, left, cam, 'enemy')
   const x = off + j.x
   const y = j.y - cam
+  bubble(x, y, true)
   julia(x, y)
-  bubble(x, y)
+  bubble(x, y, false)
   if (seaY > -20 && seaY < viewH + 20) {
     ctx.globalAlpha = 0.6
     for (const [a, b] of seas) clip(a, b, () => water(left, seaY, 0))
@@ -745,7 +755,7 @@ function drawTouch() {
   draw('touch_up', held_('up') ? 1 : 0, ...TOUCH.up.at())
   if (canBubble()) {
     const [x, y] = TOUCH.bubble.at()
-    draw('touch_bubble', frame % 40 < 20 ? 1 : 0, x, y - (frame % 40 < 20 ? 1 : 0))
+    draw('touch_bubble', held_('bubble') ? 1 : frame % 40 < 20 ? 2 : 0, x, y)
   }
 }
 

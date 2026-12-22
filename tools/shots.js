@@ -19,6 +19,8 @@ async function open(browser, w, h, touch, seed) {
   await page.goto(pathToFileURL(path.join(__dirname, '../web/index.html')).href + '?semente=' + seed)
   await page.waitForFunction(() => sheet.complete && frame > 2)
   await page.evaluate((t) => { window.requestAnimationFrame = () => 0; touchMode = t; resize() }, touch)
+  // A imagem que já estava pedida ainda corre: sem esta espera, dava passos a mais à partida
+  await page.waitForTimeout(120)
   return { page, errors }
 }
 

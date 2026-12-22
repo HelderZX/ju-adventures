@@ -68,6 +68,8 @@ function ja_init() {
 		fish3: [0x8a4836, 0xbf6f4a, 0x5d2c28], fish4: [0x33984b, 0x5ac54f, 0xffffff],
 	};
 	global.jag = [2, 0, 1, 3, 1, 0, 2, 1, 0, 3, 1, 2, 0, 1, 2, 1];
+	// A altura do monte de areia encostado à parede, coluna a coluna a partir dela
+	global.heap = [14, 12, 10, 9, 8, 7, 6, 5, 4, 4, 3, 3, 2, 2, 1, 1];
 	global.buttons = ["play", "sound", "pause", "resume", "restart", "sound2", "leave", "again", "home"];
 
 	global.screen = "home";

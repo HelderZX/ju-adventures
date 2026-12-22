@@ -88,7 +88,7 @@ function script(seed) {
     [45, 'foto deserto'], [330, 'foto deserto2'],
     [pause, 'pausa 1', 't 3 foto pausa', 't 1 botao resume', 't 30 foto contagem'],
     [starts[1] - 25, 'foto margem'], [starts[1] + 22, 'foto mergulho'], [starts[1] + 300, 'foto oceano'], [starts[1] + 700, 'foto oceano2'],
-    [starts[2] - 40, 'foto saida'], [starts[2] + 40, 'foto floresta'], [starts[2] + 600, 'foto floresta2'],
+    [starts[2] - 130, 'foto parede'], [starts[2] - 40, 'foto saida'], [starts[2] + 40, 'foto floresta'], [starts[2] + 600, 'foto floresta2'],
     [starts[3] + 500, 'foto oceano3'], [starts[4] + 60, 'foto deserto3'],
   ]
   if (full && full + 31 < acts.length) at.push([full + 2, 'foto barra'], [full + 3, 'bolha x'], [full + 30, 'foto bolha'], [full + 400, 'foto bolha2'])

@@ -90,8 +90,6 @@ function ja_sky(world, scroll, top, cam) {
 
 // O fundo do mar, entre as colunas a e b
 function ja_sea(scroll, py, a, b) {
-	// A cor de cima continua um pouco, para não se ver nada entre a onda e o fundo quando ela balança
-	ja_rect(0, py - 4, VW, 4, 0x14effe);
 	if (py >= VH) return;
 	ja_clip(a, b, py);
 	ja_strip("bg3_back", scroll * 0.03, py);
@@ -133,6 +131,23 @@ function ja_ground(c, left, cam) {
 				if (h2 mod 100 < 34) {
 					ja_draw("buried_" + p.world + string(floor(h2 / 256) mod 4), 0, px + 2 + floor(h2 / 4096) mod 14, base + VIEW_H + 6 + k * 24 + floor(h2 / 262144) mod 8);
 				}
+			}
+		}
+	}
+	// Onde o fundo do mar chega à parede de terra, a areia amontoa-se contra ela em vez de acabar num corte
+	for (var i = floor(left / TILE) - 1; i * TILE < left + VW + TILE; i++) {
+		var lv = ja_level(c, i);
+		if (lv < 0 || !ja_leg_at(c, i * TILE).sea) continue;
+		for (var side = -1; side <= 1; side += 2) {
+			if (ja_level(c, i + side) < 0 || ja_leg_at(c, (i + side) * TILE).sea) continue;
+			var wall = (side > 0 ? (i + 1) * TILE : i * TILE) - lx;
+			var top = SEA + GROUND - STEP * lv - 9 - ly;
+			for (var k = 0; k < 16; k++) {
+				var tall = global.heap[k];
+				var hx = side > 0 ? wall - 1 - k : wall + k;
+				ja_rect(hx, top - tall, 1, 1, 0x131313);
+				ja_rect(hx, top - tall + 1, 1, 1, 0xe3e8f1);
+				ja_rect(hx, top - tall + 2, 1, tall + 1, (hx + k) mod 3 == 0 ? 0xaab6cb : 0xc7cfdd);
 			}
 		}
 	}
@@ -269,13 +284,14 @@ function ja_ring(px, py, big) {
 // A superfície, entre as colunas a e b: o desenho original da água, levado por uma onda que anda. Cada coluna
 // sobe e desce com a onda, em faixas de quatro linhas, um pouco menos e um pouco mais tarde à medida que desce;
 // as cristas levam um pixel de espuma e atrás de cada uma passa uma faixa de luz, um tom acima.
-function ja_water(left, sea_y, back, a, b) {
-	var turn = 2 * pi * (global.frame mod 120) / 120 + back * 2;
+// Desenha-se atrás do chão e outra vez, igual e meio transparente, por cima da Julia: no ecrã é uma água só.
+function ja_water(left, sea_y, a, b) {
+	var turn = 2 * pi * (global.frame mod 120) / 120;
 	// A altura da onda de meio em meio pixel; repete-se de 46 em 46
 	var tab = array_create(92);
 	for (var i = 0; i < 92; i++) tab[i] = 1.6 * sin(pi * i / 46 - turn) + 0.9 * sin(pi * i / 23 + 2 * turn);
-	var top = sea_y - 20 - back * 2;
-	var lx = floor(left) + back * 13;
+	var top = sea_y - 20;
+	var lx = floor(left);
 	var centre = 46 * (pi / 2 + turn - 0.9) / (2 * pi);
 	a = max(0, floor(a));
 	b = min(VW, ceil(b));
@@ -327,7 +343,7 @@ function ja_draw_game() {
 	if (sea_y > 0) ja_sky(ja_land_world(c, g.scroll + JULIA_X), g.scroll + 500, ja_land_top(), cam);
 	for (var i = 0; i < many; i++) {
 		ja_clip(seas[i][0] - 4, seas[i][1] + 4, 0);
-		if (sea_y > -20) ja_water(left, sea_y, 1, seas[i][0] - 4, seas[i][1] + 4);
+		if (sea_y > -20) ja_water(left, sea_y, seas[i][0] - 4, seas[i][1] + 4);
 		ja_sea(g.scroll, sea_y, seas[i][0] - 4, seas[i][1] + 4);
 		ja_clip_off();
 	}
@@ -352,7 +368,7 @@ function ja_draw_game() {
 		for (var i = 0; i < many; i++) {
 			if (seas[i][1] <= seas[i][0]) continue;
 			ja_clip(seas[i][0], seas[i][1], 0);
-			ja_water(left, sea_y, 0, seas[i][0], seas[i][1]);
+			ja_water(left, sea_y, seas[i][0], seas[i][1]);
 			ja_clip_off();
 		}
 		global.alpha = 1;

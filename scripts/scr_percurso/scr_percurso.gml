@@ -638,7 +638,7 @@ function ja_decorate(c, leg, r) {
 			i++;
 		}
 	}
-	var count = leg.world == "desert" ? 3 : 4;
+	var count = leg.world == "desert" ? 2 : 4;
 	for (var i = leg.from + 1; i < total - 1; i++) {
 		var lv = c.levels[i];
 		if (lv == HOLE || c.stains[i] || c.levels[i - 1] != lv || c.levels[i + 1] != lv) continue;

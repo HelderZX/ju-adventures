@@ -99,7 +99,6 @@ def deep(world, side, kind):
 
 LIGHT, SAND, SAND2, DUSK, EDGE = map(rgb, ('#e3e8f1', '#c7cfdd', '#aab6cb', '#92a1b9', '#657392'))
 ROCK, ROCK_DARK, ROCK_LIGHT = map(rgb, ('#424c6e', '#323a59', '#53608a'))
-MOSS = [rgb(c) for c in ('#1e6f50', '#33984b', '#5ac54f')]
 
 
 def sea_texture():
@@ -138,11 +137,9 @@ def sea_texture():
 def sea_half(side, kind, stain, level, texture):
     """O contorno e os degraus são os do deserto, para tudo encaixar; a areia e a rocha são novas."""
     shape, _ = half('desert', side, kind, stain, level)
-    plain, _ = half('desert', side, kind, '', level)
     x0 = 0 if side == 'l' else 16
     surface = 201 - TOP - STEP * level
     soil = {rgb(c) for c in ('#8e4b38', '#733a2f', '#5d2c28')}
-    red = {rgb(c) for c in ('#c64524', '#d3582a', '#d3552a', '#e07438')}
     out = Image.new('RGBA', shape.size)
     for y in range(shape.height):
         for x in range(16):
@@ -161,10 +158,6 @@ def sea_half(side, kind, stain, level, texture):
                 t = [SAND, SAND2, SAND2, DUSK, DUSK, EDGE][min(5, across * 5 // 9)]
                 if (x * 5 + y * 3) % 11 == 0:
                     t = SAND if across > 2 else LIGHT
-            elif stain and p != plain.getpixel((x, y)) and 3 <= depth <= 8 and p in red | {rgb('#d5612c')}:
-                t = MOSS[(x * 7 + y * 5 + x0) % 3]
-            elif stain and p != plain.getpixel((x, y)) and 3 <= depth <= 8 and p[2] < 60:
-                t = MOSS[0]
             out.putpixel((x, y), t)
     return out
 

@@ -476,7 +476,7 @@ class Course {
       const k = rnd.int(1, on ? 4 : 5)
       for (let j = 0; j < k && i < this.levels.length; j++, i++) this.stains[i] = on && this.levels[i] !== null
     }
-    const count = leg.world === 'desert' ? 3 : 4
+    const count = leg.world === 'desert' ? 2 : 4
     for (let i = leg.from + 1; i < this.levels.length - 1; i++) {
       const level = this.levels[i]
       if (level === null || this.stains[i] || this.levels[i - 1] !== level || this.levels[i + 1] !== level || !rnd.chance(0.3)) continue

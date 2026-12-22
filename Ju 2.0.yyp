@@ -574,12 +574,6 @@
     },
     {
       "id": {
-        "name": "spr_decor_desert2",
-        "path": "sprites/spr_decor_desert2/spr_decor_desert2.yy",
-      },
-    },
-    {
-      "id": {
         "name": "spr_decor_florest0",
         "path": "sprites/spr_decor_florest0/spr_decor_florest0.yy",
       },

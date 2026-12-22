@@ -32,7 +32,6 @@ function ja_art_init() {
 	ja_art_add("button_wide", spr_button_wide);
 	ja_art_add("decor_desert0", spr_decor_desert0);
 	ja_art_add("decor_desert1", spr_decor_desert1);
-	ja_art_add("decor_desert2", spr_decor_desert2);
 	ja_art_add("decor_florest0", spr_decor_florest0);
 	ja_art_add("decor_florest1", spr_decor_florest1);
 	ja_art_add("decor_florest2", spr_decor_florest2);

@@ -140,7 +140,7 @@ def scoreboard(theme):
     rail(28, 5, 34)
     rail(28, 21, 46)
     rail(28, 34, 46)
-    rail(28, 50, 34)  # um pixel abaixo do original, para o número das uvas ter folga dos dois lados
+    rail(28, 49, 34)
     for y in range(24, 35):  # caixa da barra
         for x in range(31, 71):
             edge = x in (31, 70)
@@ -180,7 +180,7 @@ FRUIT = {p[:3] for p in frames('grape')[0].getdata() if p[3] and max(p[:3]) > 40
 
 # Enfeites sem perigo: ficam deitados na faixa de cima do chão
 DECOR = {
-    'desert': [['.ww..ww.', 'wwwwwwww', '.ss..ss.'], ['..tt..', '.tTTt.', 'tTTTTT'], ['l..l.', '.ll.l', '..Gl.']],
+    'desert': [['..tt..', '.tTTt.', 'tTTTTT'], ['l..l.', '.ll.l', '..Gl.']],
     'florest': [['.w.', 'wgw', '.w.'], ['.v.', 'vyv', '.v.', '.G.'], ['.rr.', 'rwrr', '.ss.'], ['g.g', '.G.']],
     'ocean': [['..v..', 'vvvvv', '.vvv.', '.v.v.'], ['.sss.', 'sdsds', '.dsd.'], ['.p.p.', 'ppppp', '.TpT.'], ['.dd.', 'dssd']],
 }

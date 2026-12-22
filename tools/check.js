@@ -156,7 +156,16 @@ function faults(course, legs) {
       }
     }
   }
+  // As uvas têm de mostrar o caminho do salto: não chega não estarem mal postas, têm de existir
+  const lands = course.legs.slice(0, legs).filter((l) => !l.sea).length
+  const arcs = course.things.filter((t) => t.type === 'grape' && t.x < end * TILE && inArc(course, t)).length
+  if (arcs < lands * 2) say('quase sem uvas nos saltos', 0)
   return out
+}
+
+function inArc(course, t) {
+  const s = course.surface(t.x)
+  return !course.legAt(t.x).sea && (s === null || s - t.y > 19)
 }
 
 // Estraga percursos de propósito, para saber que o verificador dá mesmo pelos defeitos
@@ -177,6 +186,7 @@ function selfTest() {
     'falha no chão': [make((c) => { c.levels[50] = undefined }), null, 1],
     'peça trocada': [make((c) => { const old = c.piece.bind(c); c.piece = (i) => { const p = old(i); if (i === 5) p.left = ['cliff', '']; return p } }), null, 1],
     'obstáculo a flutuar': [make((c) => { c.things.find((t) => t.type === 'obstacle').y -= 6 }), null, 1],
+    'sem uvas nos saltos': [make((c) => { c.things = c.things.filter((t) => t.type !== 'grape' || !inArc(c, t)) }), null, 1],
     'uva enterrada': [make((c) => { c.things.find((t) => t.type === 'grape').y += 90 }), null, 1],
   }
   const wrong = []

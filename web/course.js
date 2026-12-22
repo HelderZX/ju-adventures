@@ -292,7 +292,7 @@ class Course {
     if (!rnd.chance(chance * mix(1.25, 0.6, leg.hard))) return
     const ts = rnd.chance(0.5) ? [8, 16, 24] : [5, 12, 20, 27]
     const list = ts.map((t) => ({ type: 'grape', x: x + (t - 16) * v, y: GROUND - STEP * level - 17 - rise(t) }))
-    if (list.every((g) => g.x < leg.to * TILE - 8 && this.roomFor(g))) this.things.push(...list)
+    if (list.every((g) => g.x < this.levels.length * TILE - 8 && this.roomFor(g))) this.things.push(...list)
   }
 
   // Uvas em fila, a acompanhar o chão

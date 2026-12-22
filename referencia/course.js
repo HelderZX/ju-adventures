@@ -576,7 +576,7 @@ function stepJulia(course, j, scroll, v, input) {
   // Encostada a um degrau fica para trás, mas ainda pode saltar
   const wall = course.surface(x + 14)
   if (!leg.sea && wall !== null && !course.legAt(x + 14).sea && wall < j.y + 17 - 5) j.x -= v
-  else j.x = mix(j.x, JULIA_X, 0.05)
+  else j.x = Math.min(mix(j.x, JULIA_X, 0.05), j.x + 1.2) // volta ao lugar devagar
 
   if (!j.ground) {
     j.y += j.vy

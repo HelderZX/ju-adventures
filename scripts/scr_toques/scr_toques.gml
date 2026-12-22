@@ -213,9 +213,11 @@ function ja_resize() {
 	if (global.browser) window_set_size(w, h); // no browser, o jogo ocupa a página toda
 	global.win_w = w;
 	global.win_h = h;
-	global.upright = h > w * 1.15 && w < 700;
+	// Ao alto e estreito, em pixels da página: um telemóvel de pé (no browser o ecrã conta-se em pixels reais)
+	global.upright = h > w * 1.15 && w / ja_ratio() < 700;
 	var s = h / VIEW_H;
 	if (w / s < MIN_W) s = w / MIN_W;
+	if (global.upright) s = w / 200; // só se mostra o aviso de rodar: letras grandes
 	VW = min(MAX_W, ceil(w / s));
 	VH = global.upright ? ceil(h / s) : min(330, ceil(h / s));
 	BELOW = ja_round(min(40, (VH - VIEW_H) * 0.4));

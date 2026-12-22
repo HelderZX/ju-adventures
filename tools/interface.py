@@ -140,7 +140,7 @@ def scoreboard(theme):
     rail(28, 5, 34)
     rail(28, 21, 46)
     rail(28, 34, 46)
-    rail(28, 49, 34)
+    rail(28, 50, 34)  # um pixel abaixo do original, para o número das uvas ter folga dos dois lados
     for y in range(24, 35):  # caixa da barra
         for x in range(31, 71):
             edge = x in (31, 70)

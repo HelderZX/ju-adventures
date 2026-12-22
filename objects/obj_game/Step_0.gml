@@ -1,4 +1,5 @@
 if (ja_screen_w() != global.win_w || ja_screen_h() != global.win_h) ja_resize();
+if (global.browser && !global.shown) { global.shown = true; ja_browser_started(); }
 if (global.test == "") {
 	if (global.frame == 2 && os_type == os_windows) window_center();
 	ja_input();

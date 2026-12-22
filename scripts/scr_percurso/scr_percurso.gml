@@ -780,7 +780,8 @@ function ja_step_julia(c, j, scroll, v, up, down, jump, drop) {
 	// Encostada a um degrau fica para trás, mas ainda pode saltar
 	var wall = ja_surface(c, px + 14);
 	if (!leg.sea && wall != NONE && !ja_leg_at(c, px + 14).sea && wall < j.y + 17 - 5) j.x -= v;
-	else j.x = ja_mix(j.x, JULIA_X, 0.05);
+	// Livre do degrau volta ao lugar devagar: sem o limite dava uma corrida muito mais rápida do que o passo normal
+	else j.x = min(ja_mix(j.x, JULIA_X, 0.05), j.x + 1.2);
 
 	if (!j.ground) {
 		j.y += j.vy;

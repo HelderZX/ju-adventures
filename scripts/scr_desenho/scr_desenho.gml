@@ -369,7 +369,7 @@ function ja_hud() {
 		ja_draw("scoreboard_bar_full", g.full_frame mod 13, 6, 6);
 	} else ja_draw("scoreboard_bar", g.charge / GRAPES_TO_POWER * 12, 6, 6);
 	ja_text(ja_points(), 42, 17);
-	ja_text(g.grapes, 42, 45);
+	ja_text(g.grapes, 42, 46);
 	ja_button("pause", 0);
 }
 

@@ -1,0 +1,46 @@
+plugins { id 'com.android.application' }
+
+// Chave da Play Store: só existe em android/assinatura.properties, que nunca vai para o Git
+def assinatura = new Properties()
+def ficheiro = rootProject.file('assinatura.properties')
+if (ficheiro.exists()) ficheiro.withInputStream { assinatura.load(it) }
+
+android {
+    namespace 'com.helderzx.juliasadventures'
+    compileSdk 36
+    buildToolsVersion '35.0.0'
+    defaultConfig {
+        applicationId 'com.helderzx.juliasadventures'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    // Chave só para testes, igual em todas as máquinas, para um APK novo instalar por cima do anterior
+    signingConfigs {
+        debug {
+            storeFile file('../teste.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+        release {
+            if (ficheiro.exists()) {
+                storeFile rootProject.file(assinatura.ficheiro)
+                storePassword assinatura.senha
+                keyAlias assinatura.nome
+                keyPassword assinatura.senha
+            }
+        }
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.teste' }
+        release { if (ficheiro.exists()) signingConfig signingConfigs.release }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    // O jogo é a pasta web/, sem cópias
+    sourceSets.main.assets.srcDirs = ['../../web']
+}

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1f2f55">
+  <meta name="description" content="Corre, salta e nada com a Julia pelo deserto, pelo oceano e pela floresta.">
+  <title>Julia's Adventures</title>
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #131313; overscroll-behavior: none; }
+    body { display: grid; place-items: center; }
+    canvas { display: block; touch-action: none; user-select: none; -webkit-user-select: none;
+      -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  </style>
+</head>
+<body>
+  <canvas id="game" role="img" aria-label="Julia's Adventures"></canvas>
+  <script src="sprites.js"></script>
+  <script src="course.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

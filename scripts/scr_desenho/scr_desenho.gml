@@ -109,10 +109,13 @@ function ja_ground(c, left, cam) {
 	var h = global.art.ground_desert_l.h;
 	var lx = floor(left);
 	var ly = floor(cam);
+	for (var i = floor(left / TILE) - 1; i * TILE < left + VW + TILE; i++) {
+		if (ja_piece(c, i) == undefined) ja_pit(c, i, i * TILE - lx, cam);
+	}
 	for (var i = floor(left / TILE); i * TILE < left + VW; i++) {
 		var p = ja_piece(c, i);
 		var px = i * TILE - lx;
-		if (p == undefined) { ja_pit(c, i, px, cam); continue; }
+		if (p == undefined) continue;
 		var base = (p.world == "ocean" ? SEA : 0) - ly;
 		var py = base + VIEW_H - h;
 		for (var side = 0; side < 2; side++) {
@@ -148,9 +151,13 @@ function ja_pit(c, i, px, cam) {
 	var c2 = desert ? 0x391f21 : 0x2a1719;
 	var c3 = desert ? 0x2a1719 : 0x1f1113;
 	var py = GROUND - STEP * low - floor(cam);
-	for (var k = 0; k < TILE; k += 2) {
-		var jag = global.jag[k div 2];
-		ja_rect(px + k, py + jag, 2, 2, 0x131313);
+	// As paredes do buraco têm o contorno recortado: o escuro entra 4 pixels por baixo delas,
+	// e começa logo à altura do chão, para o fundo nunca se ver por nenhuma falha
+	for (var k = (i == a ? -4 : 0); k < TILE + (i == b ? 4 : 0); k += 2) {
+		var side = k < 0 || k >= TILE;
+		var jag = side ? 0 : global.jag[k div 2];
+		ja_rect(px + k, py - 3, 2, jag + 5, edge); // o contorno do chão fica 3 pixels acima
+		if (!side) ja_rect(px + k, py + jag, 2, 2, 0x131313);
 		ja_rect(px + k, py + jag + 2, 2, 4, edge);
 		ja_rect(px + k, py + jag + 6, 2, 7, c1);
 		ja_rect(px + k, py + jag + 12, 2, 8, c2);
@@ -361,7 +368,7 @@ function ja_hud() {
 		g.full_frame += 0.12;
 		ja_draw("scoreboard_bar_full", g.full_frame mod 13, 6, 6);
 	} else ja_draw("scoreboard_bar", g.charge / GRAPES_TO_POWER * 12, 6, 6);
-	ja_text(ja_points(), 42, 18);
+	ja_text(ja_points(), 42, 17);
 	ja_text(g.grapes, 42, 46);
 	ja_button("pause", 0);
 }

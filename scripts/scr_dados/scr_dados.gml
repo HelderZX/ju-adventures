@@ -130,7 +130,7 @@ function ja_screen_h() {
 
 // Cores escritas como na web (0xRRGGBB); o GameMaker guarda-as ao contrário
 function ja_rgb(c) {
-	return ((c & 0xFF) << 16) | (c & 0xFF00) | ((c >> 16) & 0xFF);
+	return (c mod 256) * 65536 + (floor(c / 256) mod 256) * 256 + floor(c / 65536);
 }
 
 // Arredonda como a versão web: as metades sobem

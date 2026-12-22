@@ -25,10 +25,14 @@ def images(a, b, out):
             print(f'{one.stem[6:]:<12} tamanhos diferentes: {x.size} e {y.size}')
             worst = 1
             continue
-        mask = ImageChops.difference(x, y).convert('L').point(lambda v: 255 if v else 0)
-        count = sum(1 for v in mask.getdata() if v)
+        # Diferente: qualquer cor que não seja igual. A sério: mais de 3 níveis em 255 numa das cores,
+        # que já não é arredondamento de uma transparência
+        far = [max(p) for p in ImageChops.difference(x, y).getdata()]
+        mask = Image.new('L', x.size)
+        mask.putdata([255 if v > 3 else 0 for v in far])
+        count = sum(1 for v in far if v > 3)
         box = mask.getbbox()
-        print(f'{one.stem[6:]:<12} {x.size[0]}x{x.size[1]}  diferentes: {count:>6} de {x.size[0] * x.size[1]}' + (f'  zona {box}' if box else ''))
+        print(f'{one.stem[6:]:<12} {x.size[0]}x{x.size[1]}  diferentes: {sum(1 for v in far if v):>6}  a sério: {count:>6}  maior desvio: {max(far):>3}' + (f'  zona {box}' if box else ''))
         if count and out:
             out.mkdir(parents=True, exist_ok=True)
             sheet = Image.new('RGB', (x.size[0] * 3 + 8, x.size[1]), (40, 40, 40))

@@ -120,7 +120,7 @@ function ja_test_end() {
 
 // ---------- Maratona ----------
 
-// Um jogador simples: em terra salta ao ver um buraco, um degrau ou um obstáculo; no mar segue o canal
+// Um jogador simples: em terra experimenta os próximos passos antes de saltar; no mar segue o canal
 function ja_test_play(wild) {
 	var g = G;
 	var j = g.j;
@@ -145,19 +145,26 @@ function ja_test_play(wild) {
 		return;
 	}
 	if (!j.ground || leg.sea) return;
-	var v = max(2, g.v);
-	var feet = j.y + 17;
-	var ahead = ja_surface(c, px + 9 + v * 3);
-	var jump = ahead == NONE || ahead < feet - 4;
-	var list = c.things;
-	var count = array_length(list);
-	for (var i = ja_first_at(list, px, count); i < count && list[i].x < px + 16 * v && !jump; i++) {
-		var t = list[i];
-		if (t.gone) continue;
-		if (t.type == T_OBSTACLE) jump = t.x + t.box[0] - (px + 5) < 13 * v;
-		else if (t.type == T_ENEMY && t.path == "dive") jump = ja_enemy_x(t, g.scroll + JULIA_X) - px < 30 * v;
+	// Salta quando, sem saltar, morria nos próximos passos e, a saltar, não
+	if (!ja_test_survives(false) && ja_test_survives(true)) g.jump = true;
+}
+
+// Joga os próximos passos numa cópia da Julia, sem mexer na partida
+function ja_test_survives(jump) {
+	var g = G;
+	var c = g.course;
+	var j = variable_clone(g.j);
+	var scroll = g.scroll;
+	for (var k = 0; k < 40; k++) {
+		var v = ja_speed(c, scroll + JULIA_X);
+		scroll += v;
+		ja_step_julia(c, j, scroll, v, false, false, k == 0 && jump, false);
+		if (j.dead != "") return false;
+		if (j.state == "swim") return true;
+		var list = ja_touching(c, j, scroll, 0);
+		for (var i = 0; i < array_length(list); i++) if (list[i].type != T_GRAPE) return false;
 	}
-	if (jump) g.jump = true;
+	return true;
 }
 
 function ja_test_marathon() {

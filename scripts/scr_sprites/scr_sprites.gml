@@ -100,79 +100,79 @@ function ja_art_init() {
 	ja_art_add("water", spr_water);
 	// Cada letra: o quadro no desenho das letras e a largura
 	global.letters = {};
-	global.letters[$ "a"] = [0, 4];
-	global.letters[$ "b"] = [1, 4];
-	global.letters[$ "c"] = [2, 4];
-	global.letters[$ "d"] = [3, 4];
-	global.letters[$ "e"] = [4, 4];
-	global.letters[$ "f"] = [5, 3];
-	global.letters[$ "g"] = [6, 4];
-	global.letters[$ "h"] = [7, 4];
-	global.letters[$ "i"] = [8, 1];
-	global.letters[$ "j"] = [9, 2];
-	global.letters[$ "k"] = [10, 4];
-	global.letters[$ "l"] = [11, 1];
-	global.letters[$ "m"] = [12, 5];
-	global.letters[$ "n"] = [13, 4];
-	global.letters[$ "o"] = [14, 4];
-	global.letters[$ "p"] = [15, 4];
-	global.letters[$ "q"] = [16, 4];
-	global.letters[$ "r"] = [17, 3];
-	global.letters[$ "s"] = [18, 4];
-	global.letters[$ "t"] = [19, 3];
-	global.letters[$ "u"] = [20, 4];
-	global.letters[$ "v"] = [21, 5];
-	global.letters[$ "x"] = [22, 4];
-	global.letters[$ "z"] = [23, 4];
-	global.letters[$ "w"] = [24, 5];
-	global.letters[$ "y"] = [25, 4];
-	global.letters[$ "A"] = [26, 5];
-	global.letters[$ "B"] = [27, 5];
-	global.letters[$ "C"] = [28, 5];
-	global.letters[$ "D"] = [29, 5];
-	global.letters[$ "E"] = [30, 4];
-	global.letters[$ "F"] = [31, 4];
-	global.letters[$ "J"] = [32, 4];
-	global.letters[$ "M"] = [33, 5];
-	global.letters[$ "N"] = [34, 5];
-	global.letters[$ "O"] = [35, 5];
-	global.letters[$ "P"] = [36, 5];
-	global.letters[$ "R"] = [37, 5];
-	global.letters[$ "S"] = [38, 5];
-	global.letters[$ "T"] = [39, 5];
-	global.letters[$ "U"] = [40, 5];
-	global.letters[$ "V"] = [41, 5];
-	global.letters[$ "G"] = [42, 5];
-	global.letters[$ "L"] = [43, 4];
-	global.letters[$ "0"] = [44, 4];
-	global.letters[$ "1"] = [45, 2];
-	global.letters[$ "2"] = [46, 4];
-	global.letters[$ "3"] = [47, 4];
-	global.letters[$ "4"] = [48, 4];
-	global.letters[$ "5"] = [49, 4];
-	global.letters[$ "6"] = [50, 4];
-	global.letters[$ "7"] = [51, 4];
-	global.letters[$ "8"] = [52, 4];
-	global.letters[$ "9"] = [53, 4];
-	global.letters[$ "!"] = [54, 1];
-	global.letters[$ "."] = [55, 1];
-	global.letters[$ ","] = [56, 2];
-	global.letters[$ "-"] = [57, 3];
-	global.letters[$ "+"] = [58, 3];
-	global.letters[$ ":"] = [59, 1];
-	global.letters[$ "?"] = [60, 4];
-	global.letters[$ "á"] = [61, 4];
-	global.letters[$ "à"] = [62, 4];
-	global.letters[$ "ã"] = [63, 4];
-	global.letters[$ "â"] = [64, 4];
-	global.letters[$ "é"] = [65, 4];
-	global.letters[$ "ê"] = [66, 4];
-	global.letters[$ "í"] = [67, 2];
-	global.letters[$ "ó"] = [68, 4];
-	global.letters[$ "õ"] = [69, 4];
-	global.letters[$ "ô"] = [70, 4];
-	global.letters[$ "ú"] = [71, 4];
-	global.letters[$ "ç"] = [72, 4];
+	global.letters[$ "c97"] = [0, 4];  // a
+	global.letters[$ "c98"] = [1, 4];  // b
+	global.letters[$ "c99"] = [2, 4];  // c
+	global.letters[$ "c100"] = [3, 4];  // d
+	global.letters[$ "c101"] = [4, 4];  // e
+	global.letters[$ "c102"] = [5, 3];  // f
+	global.letters[$ "c103"] = [6, 4];  // g
+	global.letters[$ "c104"] = [7, 4];  // h
+	global.letters[$ "c105"] = [8, 1];  // i
+	global.letters[$ "c106"] = [9, 2];  // j
+	global.letters[$ "c107"] = [10, 4];  // k
+	global.letters[$ "c108"] = [11, 1];  // l
+	global.letters[$ "c109"] = [12, 5];  // m
+	global.letters[$ "c110"] = [13, 4];  // n
+	global.letters[$ "c111"] = [14, 4];  // o
+	global.letters[$ "c112"] = [15, 4];  // p
+	global.letters[$ "c113"] = [16, 4];  // q
+	global.letters[$ "c114"] = [17, 3];  // r
+	global.letters[$ "c115"] = [18, 4];  // s
+	global.letters[$ "c116"] = [19, 3];  // t
+	global.letters[$ "c117"] = [20, 4];  // u
+	global.letters[$ "c118"] = [21, 5];  // v
+	global.letters[$ "c120"] = [22, 4];  // x
+	global.letters[$ "c122"] = [23, 4];  // z
+	global.letters[$ "c119"] = [24, 5];  // w
+	global.letters[$ "c121"] = [25, 4];  // y
+	global.letters[$ "c65"] = [26, 5];  // A
+	global.letters[$ "c66"] = [27, 5];  // B
+	global.letters[$ "c67"] = [28, 5];  // C
+	global.letters[$ "c68"] = [29, 5];  // D
+	global.letters[$ "c69"] = [30, 4];  // E
+	global.letters[$ "c70"] = [31, 4];  // F
+	global.letters[$ "c74"] = [32, 4];  // J
+	global.letters[$ "c77"] = [33, 5];  // M
+	global.letters[$ "c78"] = [34, 5];  // N
+	global.letters[$ "c79"] = [35, 5];  // O
+	global.letters[$ "c80"] = [36, 5];  // P
+	global.letters[$ "c82"] = [37, 5];  // R
+	global.letters[$ "c83"] = [38, 5];  // S
+	global.letters[$ "c84"] = [39, 5];  // T
+	global.letters[$ "c85"] = [40, 5];  // U
+	global.letters[$ "c86"] = [41, 5];  // V
+	global.letters[$ "c71"] = [42, 5];  // G
+	global.letters[$ "c76"] = [43, 4];  // L
+	global.letters[$ "c48"] = [44, 4];  // 0
+	global.letters[$ "c49"] = [45, 2];  // 1
+	global.letters[$ "c50"] = [46, 4];  // 2
+	global.letters[$ "c51"] = [47, 4];  // 3
+	global.letters[$ "c52"] = [48, 4];  // 4
+	global.letters[$ "c53"] = [49, 4];  // 5
+	global.letters[$ "c54"] = [50, 4];  // 6
+	global.letters[$ "c55"] = [51, 4];  // 7
+	global.letters[$ "c56"] = [52, 4];  // 8
+	global.letters[$ "c57"] = [53, 4];  // 9
+	global.letters[$ "c33"] = [54, 1];  // !
+	global.letters[$ "c46"] = [55, 1];  // .
+	global.letters[$ "c44"] = [56, 2];  // ,
+	global.letters[$ "c45"] = [57, 3];  // -
+	global.letters[$ "c43"] = [58, 3];  // +
+	global.letters[$ "c58"] = [59, 1];  // :
+	global.letters[$ "c63"] = [60, 4];  // ?
+	global.letters[$ "c225"] = [61, 4];  // á
+	global.letters[$ "c224"] = [62, 4];  // à
+	global.letters[$ "c227"] = [63, 4];  // ã
+	global.letters[$ "c226"] = [64, 4];  // â
+	global.letters[$ "c233"] = [65, 4];  // é
+	global.letters[$ "c234"] = [66, 4];  // ê
+	global.letters[$ "c237"] = [67, 2];  // í
+	global.letters[$ "c243"] = [68, 4];  // ó
+	global.letters[$ "c245"] = [69, 4];  // õ
+	global.letters[$ "c244"] = [70, 4];  // ô
+	global.letters[$ "c250"] = [71, 4];  // ú
+	global.letters[$ "c231"] = [72, 4];  // ç
 }
 
 function ja_art_add(name, spr) {
@@ -182,4 +182,9 @@ function ja_art_add(name, spr) {
 
 function ja_art(name) {
 	return global.art[$ name];
+}
+
+// As letras guardam-se pelo número, que os acentos não servem de nome em todas as plataformas
+function ja_letter(ch) {
+	return global.letters[$ "c" + string(ord(ch))];
 }

@@ -34,6 +34,7 @@
 #macro BELOW global.below    // terra a mais, em ecrãs altos
 
 function ja_init() {
+	global.browser = os_browser != browser_not_a_browser;
 	// As comparações têm de ser exatas, como na web: com a folga habitual do GameMaker, uma Julia
 	// encostada a um degrau morria um passo mais tarde
 	math_set_epsilon(0.000000000000001);
@@ -79,7 +80,7 @@ function ja_init() {
 	global.pressed = array_create(5, false);
 	global.key_up = false;
 	global.key_down = false;
-	global.touch = os_type == os_android || os_type == os_ios;
+	global.touch = os_type == os_android || os_type == os_ios || (global.browser && ja_browser_touch() == 1);
 	global.upright = false;
 
 	global.surf = -1; // a folha de pixels do jogo
@@ -96,21 +97,35 @@ function ja_init() {
 	global.sx = 0; // desvio do abanão
 	global.sy = 0;
 	global.alpha = 1;
+	global.snd = {};
+	global.snd_ready = false;
 	global.song = "";
 	global.playing = -1;
 
-	global.test = environment_get_variable("JA_TEST");
-	global.asked_seed = -1;
-	var asked = environment_get_variable("JA_SEMENTE");
-	if (asked != "") global.asked_seed = real(asked);
+	ja_test_find();
+	global.asked_seed = ja_test_number("JA_SEMENTE", -1);
 	global.lcg = global.test != "" ? 12345 : 0;
 	global.t_done = false;
 	global.t_warm = 10;
 	if (global.test == "") randomize();
 	ja_art_init();
 	ja_load();
-	ja_sounds_init();
 	ja_resize();
+}
+
+// O tamanho do sítio onde o jogo se desenha: a janela, ou a página no browser
+// Quantos pixels do ecrã tem cada pixel da página do browser (fora do browser, 1)
+function ja_ratio() {
+	return global.browser ? max(1, ja_browser_ratio()) : 1;
+}
+
+// No browser conta em pixels do ecrã e não da página, para o desenho ficar nítido nos telemóveis
+function ja_screen_w() {
+	return global.browser ? floor(browser_width * ja_ratio()) : window_get_width();
+}
+
+function ja_screen_h() {
+	return global.browser ? floor(browser_height * ja_ratio()) : window_get_height();
 }
 
 // Cores escritas como na web (0xRRGGBB); o GameMaker guarda-as ao contrário

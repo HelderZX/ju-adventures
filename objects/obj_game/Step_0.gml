@@ -1,4 +1,4 @@
-if (window_get_width() != global.win_w || window_get_height() != global.win_h) ja_resize();
+if (ja_screen_w() != global.win_w || ja_screen_h() != global.win_h) ja_resize();
 if (global.test == "") {
 	if (global.frame == 2 && os_type == os_windows) window_center();
 	ja_input();
@@ -10,7 +10,9 @@ if (global.test == "") {
 		if (global.t_warm > 0) global.t_warm--;
 		else repeat (25) {
 			if (global.t_done) break;
+			if (global.t_hold > 0) { global.t_hold--; break; }
 			ja_test_step();
+			if (global.t_hold > 0) break; // parou para a fotografia; o passo acaba depois
 			if (!global.t_done) ja_step();
 		}
 	} catch (problem) {

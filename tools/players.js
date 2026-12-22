@@ -9,7 +9,7 @@
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads')
 const os = require('os')
 const path = require('path')
-const G = require(path.join(__dirname, '../web/course.js'))
+const G = require(path.join(__dirname, '../referencia/course.js'))
 const { Course, TILE, SEA, JULIA_X, GRAPES_TO_POWER, BUBBLE_TIME } = G
 
 const LEVELS = {

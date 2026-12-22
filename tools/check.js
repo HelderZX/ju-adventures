@@ -1,4 +1,4 @@
-// Prova que os percursos têm passagem, com as regras verdadeiras do jogo (web/course.js).
+// Prova que os percursos têm passagem, com as regras verdadeiras do jogo (referencia/course.js).
 //
 //     node tools/check.js [percursos] [mundos por percurso] [primeira semente]
 //
@@ -9,7 +9,7 @@
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads')
 const os = require('os')
 const path = require('path')
-const G = require(path.join(__dirname, '../web/course.js'))
+const G = require(path.join(__dirname, '../referencia/course.js'))
 const { Course, TILE, SEA, GROUND, STEP, JULIA_X, OBSTACLES, ENEMIES } = G
 
 const ACTIONS = {

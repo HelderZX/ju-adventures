@@ -4,12 +4,35 @@
 //                            imagem de cada ecrã e o rasto da partida, passo a passo
 //   JA_TEST=fotos,alto       o mesmo numa janela mais quadrada; fotos,comprido: ecrã de telemóvel
 //   JA_TEST=fotos,toque      com os botões de toque à vista
+//                            (no browser não guarda imagens: pára em cada ecrã, avisa com JA_FOTO e
+//                            é o tools/prova.js que fotografa a página)
 //   JA_TEST=maratona         partidas seguidas sem desenhar, à procura de erros
 //   JA_TEST=percursos        resumo dos percursos gerados, para comparar com os da versão web
 // JA_SEMENTE, JA_QUANTOS e JA_MUNDOS escolhem a primeira semente, quantas e quantos mundos.
 
+// O modo de teste vem das variáveis de ambiente. No browser não as há: vem de um ficheiro teste_modo.txt
+// posto ao lado do jogo só para os testes, com uma variável por linha (JA_TEST=percursos).
+function ja_test_find() {
+	global.t_params = {};
+	if (global.browser && file_exists("teste_modo.txt")) {
+		var file = file_text_open_read("teste_modo.txt");
+		while (!file_text_eof(file)) {
+			var pair = string_split(file_text_read_string(file), "=");
+			file_text_readln(file);
+			if (array_length(pair) == 2) global.t_params[$ pair[0]] = pair[1];
+		}
+		file_text_close(file);
+	}
+	global.test = ja_test_text("JA_TEST");
+}
+
+function ja_test_text(name) {
+	if (variable_struct_exists(global.t_params, name)) return global.t_params[$ name];
+	return global.browser ? "" : environment_get_variable(name);
+}
+
 function ja_test_number(name, fallback) {
-	var value = environment_get_variable(name);
+	var value = ja_test_text(name);
 	return value == "" ? fallback : real(value);
 }
 
@@ -22,9 +45,13 @@ function ja_test_start() {
 	global.t_script = [];
 	global.t_inputs = "";
 	global.t_trace = -1;
+	global.t_hold = 0;    // imagens à espera, parado, para a página ser fotografada
+	global.t_mid = false; // parou a meio de um passo, por causa de uma fotografia
+	global.t_paint = false;
 	var has = function(word) { return string_pos(word, global.test) > 0; };
 	if (has("toque")) global.touch = true;
-	if (has("alto")) window_set_size(1000, 720);
+	if (global.browser) { } // no browser o tamanho é o da página
+	else if (has("alto")) window_set_size(1000, 720);
 	else if (has("comprido")) window_set_size(1200, 540);
 	else window_set_size(1280, 720);
 	try {
@@ -61,15 +88,18 @@ function ja_test_read() {
 function ja_test_step() {
 	if (global.t_done) return;
 	var g = G;
-	var line = string(global.t_tick) + " " + global.screen;
-	if (is_struct(g)) {
-		line += " " + string(g.steps) + " " + string_format(g.scroll, 1, 5) + " " + string_format(g.j.x, 1, 5) + " " + string_format(g.j.y, 1, 5)
-			+ " " + string_format(g.cam, 1, 5) + " " + string(g.dead) + " " + string(g.fin) + " " + string(g.grapes) + " " + string(g.charge)
-			+ " " + string(g.j.bubble) + " " + string(array_length(g.bits));
+	if (!global.t_mid) {
+		var line = string(global.t_tick) + " " + global.screen;
+		if (is_struct(g)) {
+			line += " " + string(g.steps) + " " + string_format(g.scroll, 1, 5) + " " + string_format(g.j.x, 1, 5) + " " + string_format(g.j.y, 1, 5)
+				+ " " + string_format(g.cam, 1, 5) + " " + string(g.dead) + " " + string(g.fin) + " " + string(g.grapes) + " " + string(g.charge)
+				+ " " + string(g.j.bubble) + " " + string(array_length(g.bits));
+		}
+		file_text_write_string(global.t_trace, line);
+		file_text_writeln(global.t_trace);
+		global.t_tick++;
 	}
-	file_text_write_string(global.t_trace, line);
-	file_text_writeln(global.t_trace);
-	global.t_tick++;
+	global.t_mid = false;
 
 	while (global.t_at < array_length(global.t_script)) {
 		var cmd = global.t_script[global.t_at];
@@ -84,7 +114,10 @@ function ja_test_step() {
 		global.t_since = 0;
 		global.t_at++;
 		switch (cmd[2]) {
-			case "foto": ja_test_shot(cmd[3]); break;
+			case "foto":
+				ja_test_shot(cmd[3]);
+				if (global.t_hold > 0) { global.t_mid = true; return; }
+				break;
 			case "botao": global.pending = { name: cmd[3], left: 5 }; break;
 			case "pausa": ja_set_pause(cmd[3] == "1"); break;
 			case "bolha": ja_press("bubble"); break;
@@ -104,8 +137,14 @@ function ja_test_step() {
 }
 
 function ja_test_shot(name) {
-	ja_paint();
-	surface_save(global.surf, "teste_" + name + ".png");
+	if (global.browser) {
+		global.t_hold = 40;
+		global.t_paint = true;
+		show_debug_message("JA_FOTO " + name);
+	} else {
+		ja_paint();
+		surface_save(global.surf, "teste_" + name + ".png");
+	}
 	global.t_log += name + " " + string(VW) + "x" + string(VH) + " janela " + string(global.win_w) + "x" + string(global.win_h) + "\n";
 }
 
@@ -251,7 +290,7 @@ function ja_test_courses() {
 				h = ja_test_hash(h, floor(lane[i][1] * 100));
 			}
 		}
-		file_text_write_string(file, string(seed) + " " + string(total) + " " + string(many) + " " + string(h));
+		file_text_write_string(file, string(seed) + " " + string(total) + " " + string(many) + " " + string_format(h, 1, 0));
 		file_text_writeln(file);
 	}
 	file_text_close(file);

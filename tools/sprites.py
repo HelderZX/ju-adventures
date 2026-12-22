@@ -2,7 +2,7 @@
 
     python3 tools/sprites.py
 
-Escreve web/sprites.png, web/sprites.js, web/icon-*.png e os ícones da app Android.
+Escreve referencia/sprites.png, referencia/sprites.js, referencia/icon-*.png e os ícones da app Android.
 """
 import json
 import os
@@ -15,7 +15,7 @@ from interface import interface, ocean_obstacle
 from letters import CHARS, fonts
 from scenery import scenery
 
-WEB = os.path.join(ROOT, 'web')
+WEB = os.path.join(ROOT, 'referencia')
 RES = os.path.join(ROOT, 'android/app/src/main/res')
 
 NAMES = ['player_run', 'player_jump', 'player_swim', 'pidgeon', 'fish1', 'fish2', 'fish3', 'fish4', 'bubble', 'bubble_bright',

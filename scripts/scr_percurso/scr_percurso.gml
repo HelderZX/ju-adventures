@@ -9,19 +9,41 @@
 
 // ---------- Sorteio ----------
 
+// As contas de 32 bits fazem-se em metades de 16, com números normais: assim dão o mesmo em Windows,
+// Android e browser, e o mesmo que o Math.imul e os operadores de bits da versão web.
+#macro U32 4294967296
+
+function ja_u32(v) {
+	return ((v mod U32) + U32) mod U32;
+}
+
+function ja_xor32(a, b) {
+	var ah = floor(a / 65536);
+	var bh = floor(b / 65536);
+	return real(ah ^ bh) * 65536 + real((a - ah * 65536) ^ (b - bh * 65536));
+}
+
+function ja_or32(a, b) {
+	var ah = floor(a / 65536);
+	var bh = floor(b / 65536);
+	return real(ah | bh) * 65536 + real((a - ah * 65536) | (b - bh * 65536));
+}
+
 // Multiplicação de 32 bits, como Math.imul
 function ja_imul(a, b) {
-	a = int64(a) & 0xFFFFFFFF;
-	b = int64(b) & 0xFFFFFFFF;
-	return ((a * (b & 0xFFFF)) + (((a * (b >> 16)) & 0xFFFF) << 16)) & 0xFFFFFFFF;
+	var ah = floor(a / 65536);
+	var al = a - ah * 65536;
+	var bh = floor(b / 65536);
+	var bl = b - bh * 65536;
+	return (((ah * bl + al * bh) mod 65536) * 65536 + al * bl) mod U32;
 }
 
 function ja_rnd(r) {
-	r.s = (r.s + 0x6d2b79f5) & 0xFFFFFFFF;
+	r.s = (r.s + 1831565813) mod U32;
 	var s = r.s;
-	var t = ja_imul(s ^ (s >> 15), 1 | s);
-	t = ((t + ja_imul(t ^ (t >> 7), 61 | t)) & 0xFFFFFFFF) ^ t;
-	return real((t ^ (t >> 14)) & 0xFFFFFFFF) / 4294967296.0;
+	var t = ja_imul(ja_xor32(s, floor(s / 32768)), ja_or32(1, s));
+	t = ja_xor32((t + ja_imul(ja_xor32(t, floor(t / 128)), ja_or32(61, t))) mod U32, t);
+	return ja_xor32(t, floor(t / 16384)) / U32;
 }
 
 function ja_rnd_range(r, a, b) {
@@ -49,7 +71,7 @@ function ja_rise(t) {
 
 function ja_course(seed) {
 	var c = {
-		seed: int64(seed) & 0xFFFFFFFF,
+		seed: ja_u32(real(seed)),
 		levels: [],  // nível de cada bloco; HOLE é um buraco
 		stains: [],
 		owner: [],   // a que mundo pertence cada bloco (número do mundo mais um)
@@ -120,7 +142,7 @@ function ja_add_leg(c) {
 	array_push(c.legs, leg);
 	c.first = array_length(c.things);
 	c.legobs = [];
-	var r = { s: (c.seed ^ ja_imul(n + 1, 0x9e3779b1)) & 0xFFFFFFFF };
+	var r = { s: ja_xor32(c.seed, ja_imul(n + 1, 2654435761)) };
 	if (sea) {
 		ja_route_sea(c, leg, r);
 		ja_fill_sea(c, leg, r);

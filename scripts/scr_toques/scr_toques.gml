@@ -102,41 +102,74 @@ function ja_back() {
 	return true;
 }
 
+// Um dedo (ou o rato) a pousar, a mexer-se e a levantar. px e py em pixels do jogo.
+function ja_pointer_down(d, px, py, right) {
+	if (global.fingers[d] != "") return;
+	var b = ja_button_under(px, py);
+	if (b != "") global.fingers[d] = b;
+	else if (ja_playing()) {
+		var name = global.touch ? ja_zone_under(px, py) : (right ? "down" : "up");
+		global.fingers[d] = name;
+		ja_press(name);
+	}
+}
+
+function ja_pointer_move(d, px, py) {
+	var now = global.fingers[d];
+	// Escorregar o dedo de um lado para o outro troca de botão
+	if (global.touch && (now == "up" || now == "down") && ja_playing()) {
+		var zone = ja_zone_under(px, py);
+		if (zone != now && zone != "bubble") {
+			global.fingers[d] = zone;
+			ja_press(zone);
+		}
+	}
+}
+
+function ja_pointer_up(d, px, py) {
+	var now = global.fingers[d];
+	if (now == "") return;
+	global.fingers[d] = "";
+	if (now != "up" && now != "down" && now != "bubble" && !is_struct(global.fade) && ja_button_under(px, py) == now) {
+		global.pending = { name: now, left: 5 };
+		ja_sound("tap");
+	}
+}
+
+// Fora do browser pergunta-se ao aparelho, a cada passo, como está cada dedo
 function ja_pointer(d) {
 	var px = (device_mouse_x_to_gui(d) - global.ox) / global.zoom;
 	var py = (device_mouse_y_to_gui(d) - global.oy) / global.zoom;
-	var left = device_mouse_check_button(d, mb_left);
-	var right = d == 0 && !global.touch && device_mouse_check_button(d, mb_right);
-	var now = global.fingers[d];
-	if (now == "" && !global.pressed[d] && (left || right)) {
-		var b = ja_button_under(px, py);
-		if (b != "") global.fingers[d] = b;
-		else if (ja_playing()) {
-			var name = global.touch ? ja_zone_under(px, py) : (right ? "down" : "up");
-			global.fingers[d] = name;
-			ja_press(name);
-		}
-	} else if (now != "" && (left || right)) {
-		// Escorregar o dedo de um lado para o outro troca de botão
-		if (global.touch && (now == "up" || now == "down") && ja_playing()) {
-			var zone = ja_zone_under(px, py);
-			if (zone != now && zone != "bubble") {
-				global.fingers[d] = zone;
-				ja_press(zone);
-			}
-		}
-	} else if (now != "") {
-		global.fingers[d] = "";
-		if (now != "up" && now != "down" && now != "bubble" && !is_struct(global.fade) && ja_button_under(px, py) == now) {
-			global.pending = { name: now, left: 5 };
-			ja_sound("tap");
+	var right = d == 0 && !global.touch && (device_mouse_check_button(d, mb_right) || device_mouse_check_button_pressed(d, mb_right));
+	var held = device_mouse_check_button(d, mb_left) || (d == 0 && !global.touch && device_mouse_check_button(d, mb_right));
+	// Um toque muito rápido começa e acaba no mesmo passo: conta na mesma
+	var began = held || right || device_mouse_check_button_pressed(d, mb_left) || device_mouse_check_button_released(d, mb_left);
+	if (began && !global.pressed[d]) ja_pointer_down(d, px, py, right);
+	else if (held) ja_pointer_move(d, px, py);
+	if (!held) ja_pointer_up(d, px, py);
+	global.pressed[d] = held;
+}
+
+// No browser os toques chegam um a um, pela ordem em que aconteceram, em pixels da página: assim
+// nenhum se perde, mesmo que comece e acabe entre dois passos do jogo
+function ja_pointer_events() {
+	var k = ja_ratio();
+	while (ja_browser_next() == 1) {
+		var d = ja_browser_event(1);
+		if (d < 0 || d >= 5) continue;
+		var px = (ja_browser_event(2) * k - global.ox) / global.zoom;
+		var py = (ja_browser_event(3) * k - global.oy) / global.zoom;
+		switch (ja_browser_event(0)) {
+			case 0: ja_pointer_down(d, px, py, !global.touch && ja_browser_event(4) == 2); break;
+			case 1: ja_pointer_move(d, px, py); break;
+			case 2: ja_pointer_up(d, px, py); break;
 		}
 	}
-	global.pressed[d] = left || right;
 }
 
 function ja_input() {
-	for (var d = 0; d < 5; d++) ja_pointer(d);
+	if (global.browser) ja_pointer_events();
+	else for (var d = 0; d < 5; d++) ja_pointer(d);
 
 	if (!keyboard_check(vk_space) && !keyboard_check(vk_up) && !keyboard_check(ord("W"))) global.key_up = false;
 	if (!keyboard_check(vk_down) && !keyboard_check(ord("S"))) global.key_down = false;
@@ -164,7 +197,8 @@ function ja_input() {
 	}
 
 	// Sair da aplicação a meio de uma partida deixa-a em pausa
-	if ((os_is_paused() || !window_has_focus()) && global.screen == "game") {
+	var away = global.browser ? ja_browser_left() == 1 : !window_has_focus();
+	if ((os_is_paused() || away) && global.screen == "game") {
 		global.fingers = array_create(5, "");
 		ja_set_pause(true);
 	}
@@ -173,9 +207,10 @@ function ja_input() {
 // A altura do ecrã mostra sempre os 232 pixels do jogo; em ecrãs largos vê-se mais caminho, até 560,
 // e em ecrãs mais quadrados vê-se mais céu e mais terra, até 330 de altura.
 function ja_resize() {
-	var w = window_get_width();
-	var h = window_get_height();
+	var w = ja_screen_w();
+	var h = ja_screen_h();
 	if (w <= 0 || h <= 0) return;
+	if (global.browser) window_set_size(w, h); // no browser, o jogo ocupa a página toda
 	global.win_w = w;
 	global.win_h = h;
 	global.upright = h > w * 1.15 && w < 700;

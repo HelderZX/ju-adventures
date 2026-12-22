@@ -5,7 +5,7 @@
 const path = require('path')
 const { pathToFileURL } = require('url')
 const { chromium } = require('playwright')
-const url = pathToFileURL(path.join(__dirname, '../web/index.html')).href + '?semente=5'
+const url = pathToFileURL(path.join(__dirname, '../referencia/index.html')).href + '?semente=5'
 
 let bad = 0
 const ok = (what, yes, extra = '') => { if (!yes) bad++; console.log(yes ? '  certo ' : '  ERRADO', what, extra) }

@@ -1,6 +1,6 @@
 """Monta o projeto GameMaker a partir dos desenhos do jogo.
 
-Corta `web/sprites.png` em sprites do GameMaker (um por desenho, com os seus quadros), faz os sons,
+Corta `referencia/sprites.png` em sprites do GameMaker (um por desenho, com os seus quadros), faz os sons,
 regista os objetos, scripts e salas que existirem nas pastas e reescreve a lista de recursos do
 projeto. Pode correr-se as vezes que for preciso: os identificadores saem sempre iguais.
 
@@ -20,7 +20,7 @@ import sons
 ROOT = Path(__file__).resolve().parent.parent
 YYP = ROOT / 'Ju 2.0.yyp'
 SPACE = uuid.UUID('3b0c7d52-8e0e-4c1b-9d7a-64a1f0c2e5b3')
-IDE = '2024.14.1.210'
+IDE = '2024.14.4.222'
 TOOL = Path(r'C:\Program Files\GameMaker\packages\project-tool-win-x64\ProjectTool.exe')
 
 # Desenhos da versão web que o jogo não usa
@@ -113,10 +113,10 @@ def sprite(name, frames, group):
 
 
 def sprites():
-    text = (ROOT / 'web/sprites.js').read_text(encoding='utf-8')
+    text = (ROOT / 'referencia/sprites.js').read_text(encoding='utf-8')
     atlas = json.loads(re.search(r'ATLAS = (.*)', text).group(1).rstrip(';'))
     letters = json.loads(re.search(r'LETTERS = (.*)', text).group(1).rstrip(';'))
-    sheet = Image.open(ROOT / 'web/sprites.png').convert('RGBA')
+    sheet = Image.open(ROOT / 'referencia/sprites.png').convert('RGBA')
     shutil.rmtree(ROOT / 'sprites', ignore_errors=True)
     made = {}
     for name, a in atlas.items():
@@ -128,7 +128,7 @@ def sprites():
     made[sprite('pixel', [Image.new('RGBA', (1, 1), (255, 255, 255, 255))], 'jogo')] = 'jogo'
     # O jogo pede os desenhos pelo nome; esta lista liga cada nome ao sprite
     lines = '\n'.join(f'\tja_art_add("{name[4:]}", {name});' for name in sorted(made))
-    glyphs = '\n'.join(f'\tglobal.letters[$ {json.dumps(c, ensure_ascii=False)}] = [{i}, {w}];' for c, (i, w) in letters.items())
+    glyphs = '\n'.join(f'\tglobal.letters[$ "c{ord(c)}"] = [{i}, {w}];  // {c}' for c, (i, w) in letters.items())
     out = ROOT / 'scripts/scr_sprites'
     out.mkdir(parents=True, exist_ok=True)
     (out / 'scr_sprites.gml').write_text(
@@ -138,7 +138,9 @@ def sprites():
         'function ja_art_add(name, spr) {\n'
         '\tglobal.art[$ name] = { spr: spr, w: sprite_get_width(spr), h: sprite_get_height(spr), n: sprite_get_number(spr),\n'
         '\t\tox: sprite_get_xoffset(spr), oy: sprite_get_yoffset(spr) };\n}\n\n'
-        'function ja_art(name) {\n\treturn global.art[$ name];\n}\n', encoding='utf-8')
+        'function ja_art(name) {\n\treturn global.art[$ name];\n}\n\n'
+        '// As letras guardam-se pelo número, que os acentos não servem de nome em todas as plataformas\n'
+        'function ja_letter(ch) {\n\treturn global.letters[$ "c" + string(ord(ch))];\n}\n', encoding='utf-8')
     return made
 
 
@@ -243,6 +245,13 @@ def options():
                    option_windows_resize_window=True, option_windows_interpolate_pixels=False, option_windows_vsync=True,
                    option_windows_start_fullscreen=False, option_windows_allow_fullscreen_switching=True)
     path.write_text(dump(windows), encoding='utf-8')
+    # Browser: o jogo ocupa a página toda e amplia os pixels ele próprio
+    path = ROOT / 'options/html5/options_html5.yy'
+    html5 = load(path)
+    html5.update(option_html5_browser_title="Julia's Adventures", option_html5_interpolate_pixels=False,
+                 option_html5_usebuiltinparticles=False, option_html5_localrunalert=False, option_html5_allow_fullscreen=True,
+                 option_html5_centregame=False, option_html5_scale=0, option_html5_usesplash=False)
+    path.write_text(dump(html5), encoding='utf-8')
     # Android: a mesma identidade da app que já existe, sempre deitado, com o ícone do jogo
     path = ROOT / 'options/android/options_android.yy'
     android = load(path)
@@ -255,9 +264,12 @@ def options():
         option_android_interpolate_pixels=False, option_android_scale=0, option_android_gamepad_support=False,
         option_android_permission_bluetooth=False, option_android_permission_internet=False,
         option_android_splashscreen_background_colour=0xFF552F1F, option_android_tv_isgame=False,
-        option_android_icon_adaptive_generate=False)
+        option_android_icon_adaptive_generate=False,
+        # As versões das ferramentas Android instaladas neste computador
+        option_android_tools_from_version=False, option_android_build_tools='36.0.0', option_android_support_lib='36.0.0',
+        option_android_compile_sdk='36', option_android_target_sdk='36', option_android_minimum_sdk='24')
     path.write_text(dump(android), encoding='utf-8')
-    icon = Image.open(ROOT / 'web/icon-512.png').convert('RGBA')
+    icon = Image.open(ROOT / 'referencia/icon-512.png').convert('RGBA')
     sizes = {'ldpi': 36, 'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
     for kind, factor in (('icons', 1), ('icons_adaptive', 2.25), ('icons_adaptivebg', 2.25)):
         (path.parent / kind).mkdir(exist_ok=True)
@@ -270,7 +282,42 @@ def options():
             image.save(path.parent / kind / f'{name}.png')
 
 
-def project(made_sprites, made_objects, made_scripts, rooms, files):
+def extensions():
+    """Cada pasta em extensions/ tem um ficheiro JavaScript, só para o browser: regista as funções que lá estão."""
+    made = []
+    for path in sorted((ROOT / 'extensions').glob('*/*.js')):
+        name = path.parent.name
+        found = re.findall(r'^function (\w+)\((.*?)\)', path.read_text(encoding='utf-8'), re.M)
+        functions = [{
+            '$GMExtensionFunction': '', '%Name': fn, 'argCount': len(args.split(',')) if args.strip() else 0,
+            'args': [2] * (len(args.split(',')) if args.strip() else 0),
+            'documentation': '', 'externalName': fn, 'help': f'{fn}({args})', 'hidden': False, 'kind': 5, 'name': fn,
+            'resourceType': 'GMExtensionFunction', 'resourceVersion': '2.0', 'returnType': 2,
+        } for fn, args in found]
+        (path.parent / f'{name}.yy').write_text(dump({
+            '$GMExtension': '', '%Name': name, 'androidactivityinject': '', 'androidclassname': '', 'androidcodeinjection': '',
+            'androidinject': '', 'androidmanifestinject': '', 'androidPermissions': [], 'androidProps': False, 'androidsourcedir': '',
+            'author': '', 'classname': '', 'copyToTargets': 32, 'description': '', 'exportToGame': True, 'extensionVersion': '1.0.0',
+            'files': [{
+                '$GMExtensionFile': '', '%Name': path.name, 'constants': [], 'copyToTargets': 32, 'filename': path.name, 'final': '',
+                'functions': functions, 'init': '', 'kind': 5, 'name': path.name, 'order': [], 'origname': '', 'ProxyFiles': [],
+                'resourceType': 'GMExtensionFile', 'resourceVersion': '2.0', 'uncompress': False, 'usesRunnerInterface': False,
+            }],
+            'gradleinject': '', 'hasConvertedCodeInjection': True, 'helpfile': '', 'HTML5CodeInjection': '', 'html5Props': False,
+            'IncludedResources': [], 'installdir': '', 'iosCocoaPodDependencies': '', 'iosCocoaPods': '', 'ioscodeinjection': '',
+            'iosdelegatename': '', 'iosplistinject': '', 'iosProps': False, 'iosSystemFrameworkEntries': [],
+            'iosThirdPartyFrameworkEntries': [], 'license': '', 'maccompilerflags': '', 'maclinkerflags': '', 'macsourcedir': '',
+            'name': name, 'options': [], 'optionsFile': 'options.json', 'packageId': '', 'parent': parent('Extensions'),
+            'productId': '', 'resourceType': 'GMExtension', 'resourceVersion': '2.0', 'sourcedir': '', 'supportedTargets': -1,
+            'tvosclassname': None, 'tvosCocoaPodDependencies': '', 'tvosCocoaPods': '', 'tvoscodeinjection': '',
+            'tvosdelegatename': None, 'tvosmaccompilerflags': '', 'tvosmaclinkerflags': '', 'tvosplistinject': '', 'tvosProps': False,
+            'tvosSystemFrameworkEntries': [], 'tvosThirdPartyFrameworkEntries': [],
+        }), encoding='utf-8')
+        made.append(name)
+    return made
+
+
+def project(made_sprites, made_objects, made_scripts, made_extensions, rooms, files):
     yyp = load(YYP)
     group = lambda name, at: {'$GMFolder': '', '%Name': name, 'folderPath': f'folders/{at}.yy', 'name': name,
                               'resourceType': 'GMFolder', 'resourceVersion': '2.0'}
@@ -278,7 +325,8 @@ def project(made_sprites, made_objects, made_scripts, rooms, files):
            'Sounds', 'Sprites', 'Tile Sets', 'Timelines']
     yyp['Folders'] = [group(n, n) for n in top] + [group(g, f'Sprites/{g}') for g in sorted(set(made_sprites.values()))]
     yyp['resources'] = [{'id': ref(kind, name)} for kind, names in
-                        (('objects', made_objects), ('rooms', rooms), ('scripts', made_scripts), ('sprites', sorted(made_sprites)))
+                        (('extensions', made_extensions), ('objects', made_objects), ('rooms', rooms), ('scripts', made_scripts),
+                         ('sprites', sorted(made_sprites)))
                         for name in names]
     yyp['RoomOrderNodes'] = [{'roomId': ref('rooms', name)} for name in rooms]
     yyp['IncludedFiles'] = [{'$GMIncludedFile': '', '%Name': name, 'CopyToMask': -1, 'filePath': 'datafiles/sons', 'name': name,
@@ -294,8 +342,8 @@ if __name__ == '__main__':
     convert()
     made = sprites()
     files = sons.build(ROOT / 'datafiles/sons')
-    objs, scrs = objects(), scripts()
+    objs, scrs, exts = objects(), scripts(), extensions()
     rooms = [room('rm_game', 412, 232, ['obj_game'])]
     options()
-    project(made, objs, scrs, rooms, files)
+    project(made, objs, scrs, exts, rooms, files)
     print(f'{len(made)} sprites, {len(files)} sons, {len(objs)} objetos, {len(scrs)} scripts, {len(rooms)} sala')

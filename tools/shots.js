@@ -8,7 +8,7 @@
 const path = require('path')
 const { pathToFileURL } = require('url')
 const { chromium } = require('playwright')
-const { Course, TILE, JULIA_X } = require('../web/course.js')
+const { Course, TILE, JULIA_X } = require('../referencia/course.js')
 const { passable } = require('./check.js')
 
 async function open(browser, w, h, touch, seed) {
@@ -16,7 +16,7 @@ async function open(browser, w, h, touch, seed) {
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
-  await page.goto(pathToFileURL(path.join(__dirname, '../web/index.html')).href + '?semente=' + seed)
+  await page.goto(pathToFileURL(path.join(__dirname, '../referencia/index.html')).href + '?semente=' + seed)
   await page.waitForFunction(() => sheet.complete && frame > 2)
   await page.evaluate((t) => { window.requestAnimationFrame = () => 0; touchMode = t; resize() }, touch)
   // A imagem que já estava pedida ainda corre: sem esta espera, dava passos a mais à partida

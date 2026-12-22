@@ -6,7 +6,7 @@
 // passo, a posição da Julia com a da prova. Tem de dar igual e de chegar viva ao fim.
 'use strict'
 const { chromium } = require('playwright')
-const { Course, newJulia, stepJulia, TILE, JULIA_X } = require('../web/course.js')
+const { Course, newJulia, stepJulia, TILE, JULIA_X } = require('../referencia/course.js')
 const { open, plan } = require('./shots.js')
 
 const [seeds = 12, legs = 8] = process.argv.slice(2).map(Number)

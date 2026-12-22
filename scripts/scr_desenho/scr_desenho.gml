@@ -33,7 +33,7 @@ function ja_text_width(s, big) {
 	var count = string_length(s);
 	for (var i = 1; i <= count; i++) {
 		var ch = string_char_at(s, i);
-		w += ch == " " ? 4 : global.letters[$ ch][1] + 1;
+		w += ch == " " ? 4 : ja_letter(ch)[1] + 1;
 	}
 	return (w - 1) * (big ? 2 : 1);
 }
@@ -49,7 +49,7 @@ function ja_text(s, px, py, font = "white", align = 0) {
 	for (var i = 1; i <= count; i++) {
 		var ch = string_char_at(s, i);
 		if (ch == " ") { px += 4 * k; continue; }
-		var letter = global.letters[$ ch];
+		var letter = ja_letter(ch);
 		ja_draw(art_name, letter[0], px - 1, py - 1 - 2 * k);
 		px += (letter[1] + 1) * k;
 	}
@@ -126,9 +126,9 @@ function ja_ground(c, left, cam) {
 		// Pedras, ossos e raízes enterrados, sempre nos mesmos sítios
 		if (p.world != "ocean" && base + VIEW_H < VH && p.l < 5 && p.r < 5) {
 			for (var k = 0; k < 10; k++) {
-				var h2 = ja_imul(i * 31 + k * 17 + 7, 0x9e3779b1);
+				var h2 = ja_imul(ja_u32(i * 31 + k * 17 + 7), 2654435761);
 				if (h2 mod 100 < 34) {
-					ja_draw("buried_" + p.world + string((h2 >> 8) mod 4), 0, px + 2 + (h2 >> 12) mod 14, base + VIEW_H + 6 + k * 24 + (h2 >> 18) mod 8);
+					ja_draw("buried_" + p.world + string(floor(h2 / 256) mod 4), 0, px + 2 + floor(h2 / 4096) mod 14, base + VIEW_H + 6 + k * 24 + floor(h2 / 262144) mod 8);
 				}
 			}
 		}
@@ -500,7 +500,9 @@ function ja_paint() {
 
 // Amplia a folha um número inteiro de vezes; o acerto final, menor do que um pixel, é suavizado
 function ja_render() {
-	if (global.test == "") ja_paint();
+	// Nos testes pinta-se uma vez por fotografia: pintar faz andar as animações
+	if (global.test == "" || global.t_paint) ja_paint();
+	if (global.test != "") global.t_paint = false;
 	draw_clear(c_black);
 	if (!surface_exists(global.surf)) return;
 	var k = global.times;

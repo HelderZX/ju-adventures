@@ -6,12 +6,15 @@
 //         o guião de uma partida inteira (toques e fotografias), para o JA_TEST=fotos
 //     node tools/prova.js web <guião> <pasta> <largura> <altura> <toque 0|1> <semente>
 //         a versão web a seguir o mesmo guião: as mesmas fotografias e o mesmo rasto
+//     node tools/prova.js browser <pasta do jogo exportado> <pasta> <largura> <altura> [JA_...=valor ...] [guião]
+//         o jogo que o GameMaker exporta para browser, em modo de teste: guarda o que ele escreve e
+//         fotografa a página em cada ecrã do guião
 //
 // As imagens e os rastos comparam-se depois com tools/compara.py.
 'use strict'
 const fs = require('fs')
 const path = require('path')
-const G = require('../web/course.js')
+const G = require('../referencia/course.js')
 const { Course, TILE, JULIA_X, GRAPES_TO_POWER } = G
 const { passable } = require('./check.js')
 
@@ -109,7 +112,7 @@ async function web(file, out, w, h, touch, seed) {
   // Servido por http: de um ficheiro aberto diretamente o browser não deixa ler a imagem desenhada
   const kinds = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png' }
   const server = require('http').createServer((req, res) => {
-    const name = path.join(__dirname, '../web', path.basename(req.url.split('?')[0]) || 'index.html')
+    const name = path.join(__dirname, '../referencia', path.basename(req.url.split('?')[0]) || 'index.html')
     if (!fs.existsSync(name)) { res.writeHead(404); res.end(); return }
     res.writeHead(200, { 'Content-Type': kinds[path.extname(name)] || 'application/octet-stream' })
     res.end(fs.readFileSync(name))
@@ -169,6 +172,55 @@ async function web(file, out, w, h, touch, seed) {
   server.close()
 }
 
+// O jogo exportado pelo GameMaker para browser. O modo de teste vai num ficheiro posto ao lado do jogo
+async function exported(folder, out, w, h, rest) {
+  let chromium
+  try { ({ chromium } = require('playwright')) } catch { ({ chromium } = require('playwright-core')) }
+  const vars = rest.filter((a) => a.includes('='))
+  const script = rest.find((a) => !a.includes('='))
+  const extra = ['teste_modo.txt', 'teste_guiao.txt'].map((name) => path.join(folder, 'html5game', name))
+  const clean = () => extra.forEach((name) => fs.rmSync(name, { force: true }))
+  clean()
+  fs.writeFileSync(extra[0], vars.join('\n') + '\n')
+  if (script) fs.copyFileSync(script, extra[1])
+  const kinds = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.txt': 'text/plain' }
+  const server = require('http').createServer((req, res) => {
+    const name = path.join(folder, decodeURIComponent(req.url.split('?')[0]))
+    if (!fs.existsSync(name) || fs.statSync(name).isDirectory()) { res.writeHead(404); res.end(); return }
+    res.writeHead(200, { 'Content-Type': kinds[path.extname(name)] || 'application/octet-stream' })
+    res.end(fs.readFileSync(name))
+  })
+  await new Promise((done) => server.listen(0, '127.0.0.1', done))
+  const browser = await chromium.launch({ channel: 'chrome' })
+  const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 })
+  fs.mkdirSync(out, { recursive: true })
+  const errors = []
+  const shots = []
+  let ended = false
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => {
+    const text = m.text()
+    if (text.includes('###game_end###')) ended = true
+    if (text.includes('Unhandled Exception')) errors.push(text.slice(0, 600))
+    // O jogo fica parado uns instantes em cada ecrã do guião, à espera desta fotografia
+    if (text.startsWith('JA_FOTO ')) shots.push(page.waitForTimeout(120).then(() => page.screenshot({ path: path.join(out, `teste_${text.slice(8).trim()}.png`) })))
+  })
+  await page.goto(`http://127.0.0.1:${server.address().port}/index.html`)
+  const limit = Date.now() + 45 * 60000
+  while (!ended && !errors.length && Date.now() < limit) await page.waitForTimeout(250)
+  await Promise.all(shots)
+  const stored = await page.evaluate(() => Object.keys(localStorage).map((key) => [key, localStorage.getItem(key)]))
+  const files = []
+  for (const [key, text] of stored) {
+    const name = (key.match(/teste_\w+\.txt$/) || [])[0]
+    if (name) { fs.writeFileSync(path.join(out, name), text); files.push(name) }
+  }
+  console.log(`browser ${w}x${h}: ${shots.length} imagens, ficheiros ${files.join(' ')}`, ended ? '' : 'NÃO CHEGOU AO FIM', errors.length ? errors : '')
+  await browser.close()
+  server.close()
+  clean()
+}
+
 const [,, what, ...args] = process.argv
 if (what === 'percursos') {
   const [from, count, legs, file] = args
@@ -182,4 +234,6 @@ if (what === 'percursos') {
   console.log(`guião: ${made.steps} passos, mundos a começar em`, made.starts, `barra cheia no passo ${made.full}`)
 } else if (what === 'web') {
   web(args[0], args[1], +args[2], +args[3], args[4] === '1', +args[5])
-} else console.log('percursos | guiao | web')
+} else if (what === 'browser') {
+  exported(path.resolve(args[0]), args[1], +args[2], +args[3], args.slice(4))
+} else console.log('percursos | guiao | web | browser')

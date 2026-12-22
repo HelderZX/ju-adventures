@@ -34,7 +34,9 @@
 #macro BELOW global.below    // terra a mais, em ecrãs altos
 
 function ja_init() {
-	math_set_epsilon(0.000000001);
+	// As comparações têm de ser exatas, como na web: com a folga habitual do GameMaker, uma Julia
+	// encostada a um degrau morria um passo mais tarde
+	math_set_epsilon(0.000000000000001);
 	game_set_speed(60, gamespeed_fps);
 	global.worlds = ["desert", "ocean", "florest", "ocean"];
 	global.world_names = { desert: "Deserto", ocean: "Oceano", florest: "Floresta" };

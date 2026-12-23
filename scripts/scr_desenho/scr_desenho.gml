@@ -615,11 +615,12 @@ function ja_draw_home() {
 	ja_draw("player_run", (global.frame * 0.17) mod 8, 62 - 16, extra + GROUND - 17 - 16);
 	// O logótipo é o desenho original, reduzido para um tamanho em que cada pixel dele ocupa um número inteiro
 	// de pixels do ecrã (dois terços, três quartos ou quatro quintos, conforme o aparelho): nada se mistura
+	// Sobe e desce em passos de um pixel do ecrã, não de um pixel do desenho, para o balanço ser suave
 	var f = global.fine;
 	var sc = f == 1 ? 0.75 : max(1, floor(0.8 * f)) / f;
 	var logo = global.art.logo;
 	if (f == 1) gpu_set_texfilter(true);
-	draw_sprite_ext(logo.spr, 0, round((VW - logo.w * sc) / 2 * f) / f + logo.ox * sc, ja_home_y() + 22 + ja_round(sin(global.frame / 40) * 2) + logo.oy * sc, sc, sc, 0, c_white, 1);
+	draw_sprite_ext(logo.spr, 0, round((VW - logo.w * sc) / 2 * f) / f + logo.ox * sc, ja_home_y() + 22 + round(sin(global.frame / 40) * 2 * f) / f + logo.oy * sc, sc, sc, 0, c_white, 1);
 	gpu_set_texfilter(false);
 	ja_button("play", 0);
 	ja_button("sound", 0);

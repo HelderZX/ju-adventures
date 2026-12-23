@@ -1,9 +1,10 @@
 """Placar, botões, quadros e pequenos enfeites, com a madeira e o ouro do botão original."""
 import math
+import os
 
 from PIL import Image
 
-from gm import frames, rgb
+from gm import ROOT, frames, rgb
 
 INK = rgb('#131313')
 PAL = {'i': INK, 'w': rgb('#ffffff'), 's': rgb('#c7cfdd'), 'd': rgb('#92a1b9'), 'g': rgb('#ffc825'), 'o': rgb('#ffa214'),
@@ -83,8 +84,12 @@ def square(name):
 
 
 def touch(kind):
-    """Botão redondo para o polegar: translúcido, para se ver o jogo por baixo; aceso quando se carrega."""
+    """Botão redondo para o polegar, com dois quadros: normal e carregado. Os de subir e descer são desenhos
+    prontos (aro branco e seta dourada, origem/toque); o do especial é só o aro, e o jogo põe-lhe a bolha dentro."""
     size = 56
+    if kind != 'bubble':
+        sheet = Image.open(os.path.join(ROOT, 'origem', 'toque', {'up': 'subir', 'down': 'descer'}[kind] + '.png')).convert('RGBA')
+        return [sheet.crop((i * size, 0, (i + 1) * size, size)) for i in range(2)]
     out = []
     for lit in (False, True):
         img = Image.new('RGBA', (size, size))
@@ -95,12 +100,6 @@ def touch(kind):
                 if d < 27.6:
                     img.putpixel((x, y), rgb('#131313', 190) if d > 26.4 else rgb('#ffffff', 235) if d > 24.4
                                  else (rgb('#ffc825', 190) if lit else rgb('#131313', 84)))
-        if kind != 'bubble':  # o do especial vai vazio: o jogo põe-lhe dentro a bolha a girar
-            rows = ['.........ww.........', '........wwww........', '.......wwwwww.......', '......wwwwwwww......', '.....wwwwwwwwww.....',
-                    '....wwwwwwwwwwww....', '...wwwwwwwwwwwwww...', '..wwwwwwwwwwwwwwww..'] + ['.......wwwwww.......'] * 9
-            icon = drawn(rows if kind == 'up' else rows[::-1])
-            icon = outlined(icon)
-            img.alpha_composite(icon, ((size - icon.width) // 2, (size - icon.height) // 2))
         out.append(img)
     return out
 

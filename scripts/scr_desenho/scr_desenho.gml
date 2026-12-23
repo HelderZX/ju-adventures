@@ -721,13 +721,14 @@ function ja_pace() {
 
 // Põe a folha no ecrã; o acerto final, menor do que um pixel, é suavizado
 function ja_render() {
+	// antes de pintar: se a folha mudar de tamanho, é refeita já nesta imagem
+	if (global.test == "") ja_pace();
 	if (global.test == "" && global.frame mod 2 == 0) ja_wave_fill();
 	// Nos testes pinta-se uma vez por fotografia: pintar faz andar as animações
 	if (global.test == "" || global.t_paint) ja_paint();
 	if (global.test != "") global.t_paint = false;
 	draw_clear(c_black);
 	if (!surface_exists(global.surf)) return;
-	if (global.test == "") ja_pace();
 	var k = global.times;
 	gpu_set_blendenable(false);
 	var sheet = global.surf;

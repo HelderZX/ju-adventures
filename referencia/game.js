@@ -755,7 +755,7 @@ function drawTouch() {
   draw('touch_up', held_('up') ? 1 : 0, ...TOUCH.up.at())
   if (canBubble()) {
     const [x, y] = TOUCH.bubble.at()
-    draw('touch_bubble', held_('bubble') ? 1 : frame % 40 < 20 ? 2 : 0, x, y)
+    draw('touch_bubble', held_('bubble') ? 1 : 0, x, y)
   }
 }
 

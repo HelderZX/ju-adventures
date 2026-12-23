@@ -70,6 +70,8 @@ function ja_init() {
 	global.jag = [2, 0, 1, 3, 1, 0, 2, 1, 0, 3, 1, 2, 0, 1, 2, 1];
 	// A altura do monte de areia encostado à parede, coluna a coluna a partir dela
 	global.heap = [14, 12, 10, 9, 8, 7, 6, 5, 4, 4, 3, 3, 2, 2, 1, 1];
+	// O tamanho do botão do especial nos primeiros passos: cresce, passa um pouco e assenta
+	global.pop = [0.3, 0.5, 0.7, 0.9, 1.05, 1.15, 1.2, 1.2, 1.15, 1.1, 1.05, 1, 1, 1];
 	global.buttons = ["play", "sound", "pause", "resume", "restart", "sound2", "leave", "again", "home"];
 
 	global.screen = "home";

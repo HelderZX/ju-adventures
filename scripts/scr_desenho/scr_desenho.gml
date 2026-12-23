@@ -172,6 +172,45 @@ function ja_shore(c, left, cam, behind) {
 	}
 }
 
+// Um desenho ampliado k vezes à volta do centro (cx, cy)
+function ja_zoom(name, i, cx, cy, k) {
+	var a = global.art[$ name];
+	draw_sprite_ext(a.spr, clamp(floor(i), 0, a.n - 1), ja_round(cx - a.w * k / 2) + global.sx, ja_round(cy - a.h * k / 2) + global.sy, k, k, 0, c_white, global.alpha);
+}
+
+// O botão do especial, só com a barra cheia: chega com um salto, tem lá dentro a bolha do jogo a girar à volta
+// das uvas, e de segundo e meio em segundo e meio larga uma onda dourada que se desfaz. Nada pisca.
+function ja_special(px, py) {
+	var g = G;
+	if (!ja_can_bubble()) { g.ready = 0; return; }
+	var t = g.ready;
+	g.ready++;
+	var k = t < 14 ? global.pop[t] : 1;
+	var age = (t - 14) mod 90;
+	if (t >= 14 && age < 36) {
+		// um anel de dois pixels, linha a linha, à esquerda e à direita do centro
+		var r = 27 + age * 0.33;
+		var alpha = 0.9 * (1 - age / 36);
+		for (var m = 0; m < r; m++) {
+			var dy = m + 0.5;
+			var outer = floor(sqrt(r * r - dy * dy) + 0.5);
+			var inner = dy < r - 2 ? floor(sqrt((r - 2) * (r - 2) - dy * dy) + 0.5) : 0;
+			if (outer <= inner) continue;
+			for (var side = 0; side < 2; side++) {
+				var ry = side == 0 ? py + 28 + m : py + 27 - m;
+				ja_rect(px + 28 + inner, ry, outer - inner, 1, 0xffc825, alpha);
+				ja_rect(px + 28 - outer, ry, outer - inner, 1, 0xffc825, alpha);
+			}
+		}
+	}
+	var f = (t div 5) mod 7;
+	ja_zoom("touch_bubble", ja_held("bubble") ? 1 : 0, px + 28, py + 28, k);
+	ja_zoom("bubble_colors", f, px + 28, py + 28, k);
+	ja_zoom("bubble", f, px + 28, py + 28, k);
+	ja_zoom("bubble_bright", f, px + 28, py + 28, k);
+	ja_zoom("grape", 0, px + 28, py + 28, k);
+}
+
 // O fundo escuro de um buraco
 function ja_pit(c, i, px, cam) {
 	var a = i;
@@ -460,7 +499,7 @@ function ja_draw_touch() {
 	if (G.dead > 0) return;
 	ja_draw("touch_down", ja_held("down") ? 1 : 0, 8, VH - 62);
 	ja_draw("touch_up", ja_held("up") ? 1 : 0, VW - 64, VH - 62);
-	if (ja_can_bubble()) ja_draw("touch_bubble", ja_held("bubble") ? 1 : (global.frame mod 40 < 20 ? 2 : 0), VW - 64, VH - 124);
+	ja_special(VW - 64, VH - 124);
 }
 
 function ja_button(name, dy) {

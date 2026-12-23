@@ -86,26 +86,16 @@ def touch(kind):
     """Botão redondo para o polegar: translúcido, para se ver o jogo por baixo; aceso quando se carrega."""
     size = 56
     out = []
-    for lit, ring in ((False, '#ffffff'), (True, '#ffffff'), (False, '#ffc825')):
+    for lit in (False, True):
         img = Image.new('RGBA', (size, size))
         mid = (size - 1) / 2
         for y in range(size):
             for x in range(size):
                 d = math.hypot(x - mid, y - mid)
                 if d < 27.6:
-                    img.putpixel((x, y), rgb('#131313', 190) if d > 26.4 else rgb(ring, 235) if d > (24.4 if ring == '#ffffff' else 22.4)
+                    img.putpixel((x, y), rgb('#131313', 190) if d > 26.4 else rgb('#ffffff', 235) if d > 24.4
                                  else (rgb('#ffc825', 190) if lit else rgb('#131313', 84)))
-        if kind == 'bubble':
-            b = frames('bubble')[0]
-            b = b.crop(b.getbbox())
-            for y in range(b.height):
-                for x in range(b.width):
-                    p = b.getpixel((x, y))
-                    if p[3] > 200:
-                        img.putpixel((x + (size - b.width) // 2, y + (size - b.height) // 2), p)
-            g = frames('grape')[0]
-            img.alpha_composite(g, ((size - 16) // 2, (size - 16) // 2))
-        else:
+        if kind != 'bubble':  # o do especial vai vazio: o jogo põe-lhe dentro a bolha a girar
             rows = ['.........ww.........', '........wwww........', '.......wwwwww.......', '......wwwwwwww......', '.....wwwwwwwwww.....',
                     '....wwwwwwwwwwww....', '...wwwwwwwwwwwwww...', '..wwwwwwwwwwwwwwww..'] + ['.......wwwwww.......'] * 9
             icon = drawn(rows if kind == 'up' else rows[::-1])

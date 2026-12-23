@@ -93,7 +93,7 @@ function ja_init() {
 	global.wave_next = 0;
 
 	global.surf = -1; // a folha de pixels do jogo
-	global.big = -1;  // a mesma, ampliada um número inteiro de vezes
+	global.fine = 1;  // quantas vezes a folha é maior do que a vista
 	global.times = 1;
 	global.view_w = MIN_W;
 	global.view_h = VIEW_H;

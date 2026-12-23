@@ -852,12 +852,6 @@
     },
     {
       "id": {
-        "name": "spr_player_swim_turn",
-        "path": "sprites/spr_player_swim_turn/spr_player_swim_turn.yy",
-      },
-    },
-    {
-      "id": {
         "name": "spr_scoreboard_bar",
         "path": "sprites/spr_scoreboard_bar/spr_scoreboard_bar.yy",
       },

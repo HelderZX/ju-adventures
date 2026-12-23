@@ -21,11 +21,12 @@ function ja_clip(a, b, top) {
 	a = clamp(a + global.sx, 0, VW);
 	b = clamp(b + global.sx, 0, VW);
 	top = clamp(top + global.sy, 0, VH);
-	gpu_set_scissor(a, top, max(0, b - a), VH - top);
+	var k = global.fine;
+	gpu_set_scissor(a * k, top * k, max(0, b - a) * k, (VH - top) * k);
 }
 
 function ja_clip_off() {
-	gpu_set_scissor(0, 0, VW, VH);
+	gpu_set_scissor(0, 0, VW * global.fine, VH * global.fine);
 }
 
 function ja_text_width(s, big) {
@@ -306,12 +307,7 @@ function ja_julia(px, py) {
 	var j = g.j;
 	if (g.safe > 0 && g.dead == 0 && global.frame mod 8 < 4) return;
 	if (g.dead > 0) ja_julia_art(j.wet ? "player_swim" : "player_jump", j.wet ? 2 : 5, px, py, g.angle);
-	else if (j.state == "swim" || j.state == "lift") {
-		// Inclinada, usa os desenhos já rodados de 5 em 5 graus (de 40 para cima a 20 para baixo), dez por inclinação
-		var lean = abs(g.angle) > 4 ? clamp(ja_round(g.angle / 5) * 5, -40, 20) : 0;
-		if (lean == 0) ja_julia_art("player_swim", g.swim mod 10, px, py, 0);
-		else ja_julia_art("player_swim_turn", (lean < 0 ? (lean + 40) / 5 : 7 + lean / 5) * 10 + g.swim mod 10, px, py, 0);
-	}
+	else if (j.state == "swim" || j.state == "lift") ja_julia_art("player_swim", g.swim mod 10, px, py, g.angle);
 	else if (j.state == "run") ja_julia_art("player_run", g.run mod 8, px, py, 0);
 	else ja_julia_art("player_jump", g.jump_frame, px, py, 0);
 }
@@ -379,7 +375,9 @@ function ja_wave_image(k) {
 	global.sx = 0;
 	global.sy = 0;
 	global.alpha = 1;
+	var world = matrix_get(matrix_world);
 	surface_set_target(img);
+	matrix_set(matrix_world, matrix_build_identity());
 	gpu_set_scissor(0, 0, WAVE_W, WAVE_H);
 	draw_clear_alpha(c_black, 0);
 	var turn = 2 * pi * (k * 2) / 120;
@@ -417,6 +415,7 @@ function ja_wave_image(k) {
 		if (h > 1.3) ja_rect(wx, top + 1 - round(h), 1, 1, 0xffffff, 1);
 	}
 	surface_reset_target();
+	matrix_set(matrix_world, world);
 	ja_clip_off();
 	global.sx = keep[0];
 	global.sy = keep[1];
@@ -669,10 +668,16 @@ function ja_draw_fade() {
 	}
 }
 
-// Desenha o ecrã atual na folha de pixels
+// Desenha o ecrã atual na folha do jogo. A folha tem o tamanho do ecrã do aparelho (a vista de sempre, ampliada
+// um número inteiro de vezes), e tudo se desenha lá já ampliado: assim o que roda, como a Julia a nadar, roda com
+// a finura do ecrã em vez de se partir em degraus. Nos testes a folha fica no tamanho da vista, para as fotografias; com "fino" no modo de teste fica como no jogo.
 function ja_paint() {
-	if (!surface_exists(global.surf)) global.surf = surface_create(VW, VH);
+	var k = (global.test == "" || string_pos("fino", global.test) > 0) ? global.times : 1;
+	global.fine = k;
+	if (!surface_exists(global.surf)) global.surf = surface_create(VW * k, VH * k);
 	surface_set_target(global.surf);
+	matrix_set(matrix_world, matrix_build(0, 0, 0, 0, 0, 0, k, k, 1));
+	ja_clip_off();
 	draw_clear(c_black);
 	gpu_set_texfilter(false);
 	global.alpha = 1;
@@ -687,10 +692,11 @@ function ja_paint() {
 		ja_clip_off();
 		if (is_struct(global.fade)) ja_draw_fade();
 	}
+	matrix_set(matrix_world, matrix_build_identity());
 	surface_reset_target();
 }
 
-// Amplia a folha um número inteiro de vezes; o acerto final, menor do que um pixel, é suavizado
+// Põe a folha no ecrã; o acerto final, menor do que um pixel, é suavizado
 function ja_render() {
 	if (global.test == "" && global.frame mod 2 == 0) ja_wave_fill();
 	// Nos testes pinta-se uma vez por fotografia: pintar faz andar as animações
@@ -698,15 +704,9 @@ function ja_render() {
 	if (global.test != "") global.t_paint = false;
 	draw_clear(c_black);
 	if (!surface_exists(global.surf)) return;
-	var k = global.times;
-	if (!surface_exists(global.big)) global.big = surface_create(VW * k, VH * k);
 	gpu_set_blendenable(false);
-	surface_set_target(global.big);
-	gpu_set_texfilter(false);
-	draw_surface_stretched(global.surf, 0, 0, VW * k, VH * k);
-	surface_reset_target();
-	gpu_set_texfilter(true);
-	draw_surface_stretched(global.big, global.ox, global.oy, VW * global.zoom, VH * global.zoom);
+	gpu_set_texfilter(global.fine == global.times);
+	draw_surface_stretched(global.surf, global.ox, global.oy, VW * global.zoom, VH * global.zoom);
 	gpu_set_texfilter(false);
 	gpu_set_blendenable(true);
 }

@@ -1,6 +1,6 @@
 // Feito por tools/gamemaker.py a partir dos desenhos: não editar à mão.
 
-#macro VERSION 8
+#macro VERSION 9
 
 function ja_art_init() {
 	global.art = {};
@@ -91,7 +91,6 @@ function ja_art_init() {
 	ja_art_add("player_jump", spr_player_jump);
 	ja_art_add("player_run", spr_player_run);
 	ja_art_add("player_swim", spr_player_swim);
-	ja_art_add("player_swim_turn", spr_player_swim_turn);
 	ja_art_add("scoreboard_bar", spr_scoreboard_bar);
 	ja_art_add("scoreboard_bar_full", spr_scoreboard_bar_full);
 	ja_art_add("splash", spr_splash);

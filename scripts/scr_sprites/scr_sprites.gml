@@ -1,6 +1,6 @@
 // Feito por tools/gamemaker.py a partir dos desenhos: não editar à mão.
 
-#macro VERSION 3
+#macro VERSION 4
 
 function ja_art_init() {
 	global.art = {};

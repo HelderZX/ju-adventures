@@ -85,6 +85,9 @@ function ja_init() {
 	global.key_up = false;
 	global.key_down = false;
 	global.touch = os_type == os_android || os_type == os_ios || (global.browser && ja_browser_touch() == 1);
+	// Em ecrãs de toque o GameMaker conta dois toques seguidos como um clique do botão direito: o segundo
+	// toque não chegava ao jogo como toque. Desligado, cada toque é um toque
+	device_mouse_dbclick_enable(false);
 	global.upright = false;
 
 	global.surf = -1; // a folha de pixels do jogo

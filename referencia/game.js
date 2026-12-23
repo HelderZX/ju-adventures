@@ -197,7 +197,7 @@ function stepGame() {
   g.jump = g.drop = false
   const bubbled = j.bubble > 0
   const before = j.state
-  const what = stepJulia(course, j, g.scroll, g.v, input)
+  const what = stepJulia(course, j, g.scroll, g.v, input, g.off)
   if (bubbled && !j.bubble) { g.safe = 45; sounds.pop(); burst(g.scroll + j.x, j.y, 18, ['#ffffff', '#c7cfdd', '#94fdff'], 2, 0.02) }
   if (g.safe > 0) g.safe--
 
@@ -635,7 +635,7 @@ function clip(a, b, make) {
 function drawGame() {
   const g = game
   const { course, j } = g
-  const off = g.off * clamp((j.x + 20) / 84, 0, 1)
+  const off = g.off
   const left = g.scroll - off
   const cam = Math.round(g.cam)
   ctx.save()

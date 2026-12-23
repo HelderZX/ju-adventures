@@ -346,6 +346,8 @@ function ja_ring(px, py, big) {
 // as cristas levam um pixel de espuma e atrás de cada uma passa uma faixa de luz, um tom acima.
 // Desenha-se atrás do chão e outra vez, igual e meio transparente, por cima da Julia: no ecrã é uma água só.
 function ja_water(left, sea_y, a, b) {
+	// A onda ocupa as 23 linhas acima do nível do mar: debaixo de água fica fora do ecrã e não se desenha
+	if (sea_y < 1 || sea_y - 23 >= VH) return;
 	var turn = 2 * pi * (global.frame mod 120) / 120;
 	// A altura da onda de meio em meio pixel; repete-se de 46 em 46
 	var tab = array_create(92);
@@ -390,7 +392,8 @@ function ja_draw_game() {
 	var g = G;
 	var c = g.course;
 	var j = g.j;
-	var off = g.off * ja_clamp((j.x + 20) / 84, 0, 1);
+	// A vista não recua com a Julia: se recuasse, o chão parecia acelerar sempre que uma parede a empurra
+	var off = g.off;
 	var left = g.scroll - off;
 	var cam = ja_round(g.cam);
 	if (g.shake > 0) {

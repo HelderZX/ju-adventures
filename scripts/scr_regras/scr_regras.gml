@@ -99,7 +99,7 @@ function ja_step_game() {
 	g.drop = false;
 	var bubbled = j.bubble > 0;
 	var before = j.state;
-	var what = ja_step_julia(c, j, g.scroll, g.v, ja_held("up"), ja_held("down"), jump, drop);
+	var what = ja_step_julia(c, j, g.scroll, g.v, ja_held("up"), ja_held("down"), jump, drop, g.off);
 	if (bubbled && j.bubble == 0) {
 		g.safe = 45;
 		ja_sound("pop");

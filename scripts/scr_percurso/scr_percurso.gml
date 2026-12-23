@@ -708,7 +708,8 @@ function ja_new_julia() {
 
 // Um passo. scroll já avançou v neste passo. up e down: carregados; jump e drop: acabados de carregar.
 // Devolve o que aconteceu: "jump", "land", "splash", "leap", "bounce" ou "".
-function ja_step_julia(c, j, scroll, v, up, down, jump, drop) {
+// room: quanto ecrã há à esquerda do sítio onde a Julia corre; ela só se perde ao sair por esse lado
+function ja_step_julia(c, j, scroll, v, up, down, jump, drop, room = 0) {
 	var what = "";
 	var px = scroll + j.x;
 	var leg = ja_leg_at(c, px);
@@ -813,7 +814,7 @@ function ja_step_julia(c, j, scroll, v, up, down, jump, drop) {
 			} else if (j.y > SEA + 30) j.dead = "hole";
 		}
 	}
-	if (j.x < -20) j.dead = "step";
+	if (j.x < -20 - room) j.dead = "step";
 	return what;
 }
 

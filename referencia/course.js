@@ -524,7 +524,7 @@ function newJulia() {
 
 // Um passo. scroll já avançou v neste passo. input: { up, down } carregados; { jump, drop } acabados de carregar.
 // Devolve o que aconteceu: 'jump', 'land', 'splash', 'leap', 'bounce' ou ''.
-function stepJulia(course, j, scroll, v, input) {
+function stepJulia(course, j, scroll, v, input, room = 0) {
   let what = ''
   const x = scroll + j.x
   const leg = course.legAt(x)
@@ -604,7 +604,7 @@ function stepJulia(course, j, scroll, v, input) {
       if (j.bubble) { j.vy = -6.6; j.y = SEA - 14; what = 'bounce' } else if (j.y > SEA + 30) j.dead = 'hole'
     }
   }
-  if (j.x < -20) j.dead = 'step'
+  if (j.x < -20 - room) j.dead = 'step'
   return what
 }
 

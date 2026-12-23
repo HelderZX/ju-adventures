@@ -28,26 +28,27 @@ WATER = [(0x00, 0xaf, 0xe9, 255), (0x00, 0xcd, 0xf9, 255), (0x4e, 0xf6, 0xff, 25
 
 
 def smaller(src, k):
-    """O logótipo do menu a três quartos do original: reduzido, reposto nas cores do desenho e com o contorno
-    escuro refeito à volta, que a redução apagava."""
+    """O logótipo do menu a três quartos do original. Cada pixel novo fica com a cor que mais área ocupava no
+    sítio dele, sem misturar cores: misturadas, o desenho ficava desfocado. O contorno escuro pesa mais na
+    escolha, para não se partir onde só tinha um pixel."""
     colors = [c for n, c in sorted(src.getcolors(100000), reverse=True) if c[3] == 255]
     ink = min(colors, key=lambda c: sum(c[:3]))
-    pre = src.copy()
-    pre.putdata([(r * a // 255, g * a // 255, b * a // 255, a) for r, g, b, a in src.getdata()])
     w, h = round(src.width * k), round(src.height * k)
-    small = pre.resize((w, h), Image.LANCZOS).load()
+    px = src.load()
     out = Image.new('RGBA', (w, h))
     for y in range(h):
+        y0, y1 = y / k, (y + 1) / k
         for x in range(w):
-            r, g, b, a = small[x, y]
-            if a >= 128:
-                c = [min(255, v * 255 // a) for v in (r, g, b)]
-                out.putpixel((x, y), min(colors, key=lambda p: sum((p[i] - c[i]) ** 2 for i in range(3))))
-    solid = out.copy().load()
-    for y in range(h):
-        for x in range(w):
-            if solid[x, y][3] and any(not (0 <= i < w and 0 <= j < h) or not solid[i, j][3] for i, j in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))):
-                out.putpixel((x, y), ink)
+            x0, x1 = x / k, (x + 1) / k
+            votes = {}
+            for j in range(int(y0), min(src.height, int(y1 - 1e-9) + 1)):
+                tall = min(y1, j + 1) - max(y0, j)
+                for i in range(int(x0), min(src.width, int(x1 - 1e-9) + 1)):
+                    c = px[i, j] if px[i, j][3] >= 128 else (0, 0, 0, 0)
+                    votes[c] = votes.get(c, 0) + tall * (min(x1, i + 1) - max(x0, i))
+            if ink in votes:
+                votes[ink] *= 1.7
+            out.putpixel((x, y), max(votes, key=votes.get))
     return out
 
 

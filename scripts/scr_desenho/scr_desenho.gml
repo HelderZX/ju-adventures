@@ -166,7 +166,7 @@ function ja_shore(c, left, cam, behind) {
 				var hx = side > 0 ? wall - 1 - k : wall + k;
 				ja_rect(hx, top - tall, 1, 1, 0x131313);
 				ja_rect(hx, top - tall + 1, 1, 1, 0xe3e8f1);
-				ja_rect(hx, top - tall + 2, 1, tall + 1, (hx + k) mod 3 == 0 ? 0xaab6cb : 0xc7cfdd);
+				ja_rect(hx, top - tall + 2, 1, tall + 1, k mod 3 == 0 ? 0xaab6cb : 0xc7cfdd);
 			}
 		}
 	}
@@ -240,6 +240,18 @@ function ja_pit(c, i, px, cam) {
 	}
 }
 
+// A luz da lanterna do peixe: um clarão amarelo que respira devagar, com o miolo mais forte
+function ja_lantern(cx, cy) {
+	var r = 7.5 + sin(global.frame / 24) * 1.5;
+	for (var ring = 0; ring < 2; ring++) {
+		var rr = ring == 0 ? r : r * 0.55;
+		for (var m = -floor(rr); m <= floor(rr); m++) {
+			var half = floor(sqrt(rr * rr - m * m) + 0.5);
+			if (half > 0) ja_rect(cx - half, cy + m, half * 2 + 1, 1, ring == 0 ? 0xffe27a : 0xfff6c4, ring == 0 ? 0.28 : 0.38);
+		}
+	}
+}
+
 function ja_fish(e, px, py) {
 	var a = global.art[$ e.name];
 	var art = e.art;
@@ -249,12 +261,15 @@ function ja_fish(e, px, py) {
 		ja_draw("fish4", near ? 1 : 0, px + art[0], py + art[1]);
 		return;
 	}
+	if (e.name == "fish2") ja_lantern(px + art[0] + 3, py + art[1] + 8);
 	// O corpo ondula da cabeça para a cauda, em fatias
 	for (var col = 0; col < a.w; col += 4) {
 		var k = max(0, col / a.w - 0.3);
 		var w = min(4, a.w - col);
 		ja_part(e.name, col, 0, w, a.h, px + art[0] + col, py + art[1] + ja_round(sin(global.frame / 7 - col / 9) * 3 * k), w, a.h);
 	}
+	// a ponta da lanterna acesa, por cima do desenho
+	if (e.name == "fish2") ja_rect(px + art[0] + 1, py + art[1] + 9, 3, 2, 0xfff6a8, 0.9);
 }
 
 function ja_things(c, left, cam, kind) {
@@ -585,7 +600,6 @@ function ja_draw_home() {
 	var extra = VH - VIEW_H;
 	ja_rect(0, 0, VW, extra, 0x1f2f55);
 	ja_strip("menu_sky", global.home_scroll * 0.06, extra);
-	ja_strip("menu_land", global.home_scroll * 0.12, extra);
 	// Areia a passar por baixo dos pés da Julia
 	var x0 = floor(global.home_scroll);
 	var h = global.art.ground_desert_l.h;

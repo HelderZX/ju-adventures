@@ -106,8 +106,7 @@ function ja_init() {
 	global.sx = 0; // desvio do abanão
 	global.sy = 0;
 	global.alpha = 1;
-	global.snd = {};
-	global.snd_ready = false;
+	ja_sounds_init();
 	global.song = "";
 	global.playing = -1;
 

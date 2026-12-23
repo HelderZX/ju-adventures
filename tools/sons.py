@@ -1,13 +1,15 @@
-"""Os sons e as músicas do jogo, feitos de notas simples, como na versão web.
+"""Os efeitos sonoros do jogo, feitos de notas simples. As músicas são de tools/musica.py.
 
-Cada nota: frequência inicial e final, duração, onda, volume e atraso. Ficam em datafiles/sons,
-em amostras de 16 bits a 22050 por segundo, que é como o GameMaker as lê.
+Cada nota: frequência inicial e final, duração, onda, volume e atraso. Ficam em sounds/, um som do GameMaker
+por efeito, em amostras de 16 bits a 44100 por segundo.
 """
 import math
 import struct
+import wave as wav
 from pathlib import Path
 
-RATE = 22050
+RATE = 44100
+LOUD = 3  # as notas vêm escritas com o volume da versão web, baixo demais para a coluna de um telemóvel
 
 SOUNDS = {
     'jump': [(300, 620, 0.12, 'triangle', 0.16, 0)],
@@ -25,16 +27,6 @@ SOUNDS = {
     'count': [(520, 520, 0.06, 'triangle', 0.1, 0)],
 }
 
-# Música: uma volta de 32 tempos por mundo, em meios-tons a contar do lá; None é silêncio
-N = None
-SONGS = {
-    'menu': (0.2, 'triangle', [12, N, 16, N, 19, N, 16, N, 21, N, 19, N, 16, N, 14, N, 12, N, 14, N, 16, N, 19, N, 16, N, 14, N, 12, N, N, N], [0, 5, 9, 7]),
-    'desert': (0.16, 'square', [12, N, 13, 16, N, 13, 12, N, 17, N, 16, 13, N, 12, 10, N, 12, N, 13, 16, N, 17, 19, N, 17, 16, 13, N, 12, N, N, N], [0, 1, 0, -2]),
-    'ocean': (0.24, 'sine', [19, N, N, 14, N, N, 17, N, 21, N, N, 17, N, N, 14, N, 19, N, N, 24, N, N, 21, N, 17, N, 19, N, 14, N, N, N], [0, -4, -2, 3]),
-    'florest': (0.17, 'triangle', [12, 16, 19, N, 21, 19, 16, N, 14, 17, 21, N, 19, N, 16, N, 12, 16, 19, N, 24, 21, 19, N, 17, 16, 14, N, 12, N, N, N], [0, 5, 3, 7]),
-}
-
-
 def wave(kind, phase):
     if kind == 'sine':
         return math.sin(2 * math.pi * phase)
@@ -45,7 +37,7 @@ def wave(kind, phase):
     return 2 * ((phase + 0.5) % 1) - 1
 
 
-def mix(notes, seconds, loop=False):
+def mix(notes, seconds):
     total = math.ceil(seconds * RATE)
     out = [0.0] * total
     for start, to, time, kind, volume, wait in notes:
@@ -58,36 +50,23 @@ def mix(notes, seconds, loop=False):
             t = i / count
             phase = (phase + start * ratio ** t / RATE) % 1
             at = first + i
-            if loop:
-                at %= total
-            elif at >= total:
+            if at >= total:
                 break
             out[at] += wave(kind, phase) * volume * fade ** t
-    return struct.pack(f'<{total}h', *(int(max(-1, min(1, v)) * 32767) for v in out))
+    return struct.pack(f'<{total}h', *(int(max(-1, min(1, v * LOUD)) * 32767) for v in out))
 
 
-def song(beat, kind, lead, bass):
-    pitch = lambda k: 220 * 2 ** (k / 12)
-    notes = []
-    for step in range(32):
-        n = lead[step]
-        if n is not None:
-            notes.append((pitch(n), pitch(n), beat * 1.7, kind, 0.018 if kind == 'square' else 0.045, step * beat))
-        if step % 4 == 0:
-            low = pitch(bass[(step >> 3) % 4] - 12)
-            notes.append((low, low, beat * 3, 'triangle', 0.07, step * beat))
-    return mix(notes, 32 * beat, loop=True)
-
-
-def build(folder):
-    """Escreve os ficheiros e devolve os nomes."""
-    folder = Path(folder)
-    folder.mkdir(parents=True, exist_ok=True)
-    made = []
+def build(root):
+    """Escreve sounds/snd_<nome>/snd_<nome>.wav e devolve a duração de cada um."""
+    made = {}
     for name, notes in SOUNDS.items():
-        (folder / f'{name}.pcm').write_bytes(mix(notes, max(n[5] + n[2] for n in notes)))
-        made.append(f'{name}.pcm')
-    for name, parts in SONGS.items():
-        (folder / f'musica_{name}.pcm').write_bytes(song(*parts))
-        made.append(f'musica_{name}.pcm')
+        seconds = max(n[5] + n[2] for n in notes)
+        folder = Path(root) / 'sounds' / f'snd_{name}'
+        folder.mkdir(parents=True, exist_ok=True)
+        with wav.open(str(folder / f'snd_{name}.wav'), 'wb') as f:
+            f.setnchannels(1)
+            f.setsampwidth(2)
+            f.setframerate(RATE)
+            f.writeframes(mix(notes, seconds))
+        made[name] = seconds
     return made

@@ -820,7 +820,6 @@ function drawHome() {
   const extra = viewH - VIEW_H
   rect(0, 0, viewW, extra, '#1f2f55')
   strip('menu_sky', homeScroll * 0.06, extra)
-  strip('menu_land', homeScroll * 0.12, extra)
   // Areia a passar por baixo dos pés da Julia
   const x0 = Math.floor(homeScroll)
   for (let i = Math.floor(x0 / TILE); i * TILE < x0 + viewW; i++) {

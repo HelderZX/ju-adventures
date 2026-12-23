@@ -164,161 +164,7 @@
     },
   ],
   "ForcedPrefabProjectReferences": [],
-  "IncludedFiles": [
-    {
-      "$GMIncludedFile": "",
-      "%Name": "jump.pcm",
-      "CopyToMask": -1,
-      "filePath": "datafiles/sons",
-      "name": "jump.pcm",
-      "resourceType": "GMIncludedFile",
-      "resourceVersion": "2.0",
-    },
-    {
-      "$GMIncludedFile": "",
-      "%Name": "land.pcm",
-      "CopyToMask": -1,
-      "filePath": "datafiles/sons",
-      "name": "land.pcm",
-      "resourceType": "GMIncludedFile",
-      "resourceVersion": "2.0",
-    },
-    {
-      "$GMIncludedFile": "",
-      "%Name": "grape.pcm",
-      "CopyToMask": -1,
-      "filePath": "datafiles/sons",
-      "name": "grape.pcm",
-      "resourceType": "GMIncludedFile",
-      "resourceVersion": "2.0",
-    },
-    {
-      "$GMIncludedFile": "",
-      "%Name": "full.pcm",
-      "CopyToMask": -1,
-      "filePath": "datafiles/sons",
-      "name": "full.pcm",
-      "resourceType": "GMIncludedFile",
-      "resourceVersion": "2.0",
-    },
-    {
-      "$GMIncludedFile": "",
-      "%Name": "bubble.pcm",
-      "CopyToMask": -1,
-      "filePath": "datafiles/sons",
-      "name": "bubble.pcm",
-      "resourceType": "GMIncludedFile",
-      "resourceVersion": "2.0",
-    },
-    {
-      "$GMIncludedFile": "",
-      "%Name": "pop.pcm",
-      "CopyToMask": -1,
-      "filePath": "datafiles/sons",
-      "name": "pop.pcm",
-      "resourceType": "GMIncludedFile",
-      "resourceVersion": "2.0",
-    },
-    {
-      "$GMIncludedFile": "",
-      "%Name": "bounce.pcm",
-      "CopyToMask": -1,
-      "filePath": "datafiles/sons",
-      "name": "bounce.pcm",
-      "resourceType": "GMIncludedFile",
-      "resourceVersion": "2.0",
-    },
-    {
-      "$GMIncludedFile": "",
-      "%Name": "splash.pcm",
-      "CopyToMask": -1,
-      "filePath": "datafiles/sons",
-      "name": "splash.pcm",
-      "resourceType": "GMIncludedFile",
-      "resourceVersion": "2.0",
-    },
-    {
-      "$GMIncludedFile": "",
-      "%Name": "alert.pcm",
-      "CopyToMask": -1,
-      "filePath": "datafiles/sons",
-      "name": "alert.pcm",
-      "resourceType": "GMIncludedFile",
-      "resourceVersion": "2.0",
-    },
-    {
-      "$GMIncludedFile": "",
-      "%Name": "hit.pcm",
-      "CopyToMask": -1,
-      "filePath": "datafiles/sons",
-      "name": "hit.pcm",
-      "resourceType": "GMIncludedFile",
-      "resourceVersion": "2.0",
-    },
-    {
-      "$GMIncludedFile": "",
-      "%Name": "record.pcm",
-      "CopyToMask": -1,
-      "filePath": "datafiles/sons",
-      "name": "record.pcm",
-      "resourceType": "GMIncludedFile",
-      "resourceVersion": "2.0",
-    },
-    {
-      "$GMIncludedFile": "",
-      "%Name": "tap.pcm",
-      "CopyToMask": -1,
-      "filePath": "datafiles/sons",
-      "name": "tap.pcm",
-      "resourceType": "GMIncludedFile",
-      "resourceVersion": "2.0",
-    },
-    {
-      "$GMIncludedFile": "",
-      "%Name": "count.pcm",
-      "CopyToMask": -1,
-      "filePath": "datafiles/sons",
-      "name": "count.pcm",
-      "resourceType": "GMIncludedFile",
-      "resourceVersion": "2.0",
-    },
-    {
-      "$GMIncludedFile": "",
-      "%Name": "musica_menu.pcm",
-      "CopyToMask": -1,
-      "filePath": "datafiles/sons",
-      "name": "musica_menu.pcm",
-      "resourceType": "GMIncludedFile",
-      "resourceVersion": "2.0",
-    },
-    {
-      "$GMIncludedFile": "",
-      "%Name": "musica_desert.pcm",
-      "CopyToMask": -1,
-      "filePath": "datafiles/sons",
-      "name": "musica_desert.pcm",
-      "resourceType": "GMIncludedFile",
-      "resourceVersion": "2.0",
-    },
-    {
-      "$GMIncludedFile": "",
-      "%Name": "musica_ocean.pcm",
-      "CopyToMask": -1,
-      "filePath": "datafiles/sons",
-      "name": "musica_ocean.pcm",
-      "resourceType": "GMIncludedFile",
-      "resourceVersion": "2.0",
-    },
-    {
-      "$GMIncludedFile": "",
-      "%Name": "musica_florest.pcm",
-      "CopyToMask": -1,
-      "filePath": "datafiles/sons",
-      "name": "musica_florest.pcm",
-      "resourceType": "GMIncludedFile",
-      "resourceVersion": "2.0",
-    },
-  ],
+  "IncludedFiles": [],
   "isEcma": false,
   "LibraryEmitters": [],
   "MetaData": {
@@ -390,6 +236,108 @@
       "id": {
         "name": "scr_toques",
         "path": "scripts/scr_toques/scr_toques.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "snd_alert",
+        "path": "sounds/snd_alert/snd_alert.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "snd_bounce",
+        "path": "sounds/snd_bounce/snd_bounce.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "snd_bubble",
+        "path": "sounds/snd_bubble/snd_bubble.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "snd_count",
+        "path": "sounds/snd_count/snd_count.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "snd_full",
+        "path": "sounds/snd_full/snd_full.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "snd_grape",
+        "path": "sounds/snd_grape/snd_grape.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "snd_hit",
+        "path": "sounds/snd_hit/snd_hit.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "snd_jump",
+        "path": "sounds/snd_jump/snd_jump.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "snd_land",
+        "path": "sounds/snd_land/snd_land.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "snd_musica_desert",
+        "path": "sounds/snd_musica_desert/snd_musica_desert.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "snd_musica_florest",
+        "path": "sounds/snd_musica_florest/snd_musica_florest.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "snd_musica_menu",
+        "path": "sounds/snd_musica_menu/snd_musica_menu.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "snd_musica_ocean",
+        "path": "sounds/snd_musica_ocean/snd_musica_ocean.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "snd_pop",
+        "path": "sounds/snd_pop/snd_pop.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "snd_record",
+        "path": "sounds/snd_record/snd_record.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "snd_splash",
+        "path": "sounds/snd_splash/snd_splash.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "snd_tap",
+        "path": "sounds/snd_tap/snd_tap.yy",
       },
     },
     {
@@ -798,12 +746,6 @@
       "id": {
         "name": "spr_logo",
         "path": "sprites/spr_logo/spr_logo.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "spr_menu_land",
-        "path": "sprites/spr_menu_land/spr_menu_land.yy",
       },
     },
     {

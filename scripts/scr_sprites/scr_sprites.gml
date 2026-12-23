@@ -1,6 +1,6 @@
 // Feito por tools/gamemaker.py a partir dos desenhos: não editar à mão.
 
-#macro VERSION 6
+#macro VERSION 7
 
 function ja_art_init() {
 	global.art = {};
@@ -72,7 +72,6 @@ function ja_art_init() {
 	ja_art_add("ground_ocean_r", spr_ground_ocean_r);
 	ja_art_add("hud", spr_hud);
 	ja_art_add("logo", spr_logo);
-	ja_art_add("menu_land", spr_menu_land);
 	ja_art_add("menu_sky", spr_menu_sky);
 	ja_art_add("obstacle_desert1", spr_obstacle_desert1);
 	ja_art_add("obstacle_desert2", spr_obstacle_desert2);

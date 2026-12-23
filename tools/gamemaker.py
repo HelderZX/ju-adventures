@@ -321,7 +321,28 @@ def extensions():
     return made
 
 
-def project(made_sprites, made_objects, made_scripts, made_extensions, rooms, files):
+def sounds():
+    """Um som do GameMaker por efeito (WAV, tal e qual) e por música (OGG, aberta em memória ao carregar: dá a
+    volta sem falha e não pesa a tocar)."""
+    made = sons.build(ROOT)
+    for folder in sorted((ROOT / 'sounds').glob('snd_musica_*')):
+        assert (folder / f'{folder.name}.ogg').exists(), f'falta a música em {folder.name}: corre tools/musica.py'
+        made[folder.name[4:]] = 0
+    for name, seconds in made.items():
+        music = name.startswith('musica_')
+        full = f'snd_{name}'
+        (ROOT / 'sounds' / full / f'{full}.yy').write_text(dump({
+            '$GMSound': 'v1', '%Name': full,
+            'audioGroupId': {'name': 'audiogroup_default', 'path': 'audiogroups/audiogroup_default'},
+            'bitDepth': 1, 'bitRate': 160, 'compression': 2 if music else 0, 'conversionMode': 0, 'duration': round(seconds, 3),
+            'exportDir': '', 'name': full, 'parent': parent('Sounds'), 'preload': False, 'resourceType': 'GMSound',
+            'resourceVersion': '2.0', 'sampleRate': 44100, 'soundFile': f'{full}.ogg' if music else f'{full}.wav',
+            'type': 1 if music else 0, 'volume': 1.0,
+        }), encoding='utf-8')
+    return sorted(f'snd_{n}' for n in made)
+
+
+def project(made_sprites, made_objects, made_scripts, made_extensions, rooms, made_sounds):
     yyp = load(YYP)
     group = lambda name, at: {'$GMFolder': '', '%Name': name, 'folderPath': f'folders/{at}.yy', 'name': name,
                               'resourceType': 'GMFolder', 'resourceVersion': '2.0'}
@@ -330,11 +351,10 @@ def project(made_sprites, made_objects, made_scripts, made_extensions, rooms, fi
     yyp['Folders'] = [group(n, n) for n in top] + [group(g, f'Sprites/{g}') for g in sorted(set(made_sprites.values()))]
     yyp['resources'] = [{'id': ref(kind, name)} for kind, names in
                         (('extensions', made_extensions), ('objects', made_objects), ('rooms', rooms), ('scripts', made_scripts),
-                         ('sprites', sorted(made_sprites)))
+                         ('sounds', made_sounds), ('sprites', sorted(made_sprites)))
                         for name in names]
     yyp['RoomOrderNodes'] = [{'roomId': ref('rooms', name)} for name in rooms]
-    yyp['IncludedFiles'] = [{'$GMIncludedFile': '', '%Name': name, 'CopyToMask': -1, 'filePath': 'datafiles/sons', 'name': name,
-                             'resourceType': 'GMIncludedFile', 'resourceVersion': '2.0'} for name in files]
+    yyp['IncludedFiles'] = []
     yyp['MetaData']['IDEVersion'] = IDE
     # Sem recorte automático: o jogo desenha pedaços de sprites e conta com as medidas originais
     yyp['TextureGroups'][0]['autocrop'] = False
@@ -345,7 +365,7 @@ def project(made_sprites, made_objects, made_scripts, made_extensions, rooms, fi
 if __name__ == '__main__':
     convert()
     made = sprites()
-    files = sons.build(ROOT / 'datafiles/sons')
+    files = sounds()
     objs, scrs, exts = objects(), scripts(), extensions()
     rooms = [room('rm_game', 412, 232, ['obj_game'])]
     options()

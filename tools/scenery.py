@@ -241,7 +241,7 @@ def house(l, x, ground, m, ml, md, rnd):
             l.box(x - 20, y, 7, 1, wall_d)
 
 
-# ---------- Menu: fim de tarde na praia, entre o deserto e a floresta ----------
+# ---------- Menu: fim de tarde, só céu e mar ----------
 
 def menu():
     sky = Layer(704)
@@ -261,43 +261,7 @@ def menu():
         sky.box(rnd.randrange(704), y, rnd.randrange(2, long + 2), 1, rnd.choice((sea_l, sea_d, sea_d)))
     sky.box(0, 160, 704, 1, sea_l)
 
-    land = Layer(704)
-    sand, sand_l, sand_d = map(rgb, ('#c97f56', '#dd9a68', '#a9634c'))
-    # Dunas e pirâmides de um lado
-    dune = [0] * 704
-    for x in range(704):
-        a = max(0, math.sin(math.pi * (x - 20) / 300)) if 20 < x < 320 else 0
-        dune[x] = a * 44 + a * 4 * math.sin(x / 13) + a * 3 * math.sin(x / 5.3)
-    for cx, size in ((150, 46), (204, 30)):
-        for y in range(size):
-            for i in range(-y, y + 1):
-                brick = (y % 6 == 5) or ((i + (y // 6) * 5) % 11 == 0)
-                c = sand_l if i < y * .25 else sand
-                if brick:
-                    c = sand if i < y * .25 else sand_d
-                land.dot(cx + i, 162 - size - 12 + y, c)
-    for x in range(704):
-        top = round(176 - dune[x])
-        if dune[x] > 1:
-            for y in range(top, 176):
-                slope = dune[(x + 3) % 704] - dune[x]
-                land.dot(x, y, sand_l if slope > 0 and y - top < 9 - (x * 3 + y * 5) % 5 else sand_d if slope < -.4 and y - top < 7 else sand)
-    # Floresta do outro
-    g, gl, gd = map(rgb, ('#2c5a5a', '#3b7164', '#224650'))
-    rnd = random.Random(17)
-    hill = [max(0, math.sin(math.pi * (x - 380) / 290)) if 380 < x < 670 else 0 for x in range(704)]
-    for x in range(388, 664, 15):
-        tall = 16 + 30 * hill[x] + rnd.randrange(-4, 5)
-        land.box(x - 1, round(168 - tall), 3, round(tall), gd)
-        crown(land, x, round(168 - tall), 9 + rnd.randrange(4), g, gl, gd, rnd)
-    for x in range(704):
-        if hill[x] > 0:
-            land.box(x, 176 - round(20 * hill[x]), 1, round(20 * hill[x]), g)
-    # Espuma onde a terra toca no mar
-    for x in range(704):
-        if dune[x] > 1 or hill[x] > .02:
-            land.dot(x, 176 if dune[x] > 1 else 176, rgb('#94d6d8') if (x // 3) % 4 else rgb('#58b1c6'))
-    return {'menu_sky': sky.img, 'menu_land': land.img}
+    return {'menu_sky': sky.img}
 
 
 def reef():

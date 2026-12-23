@@ -1,22 +1,12 @@
-// Sons e música. As notas são feitas por tools/sons.py e vêm com o jogo, na pasta sons.
+// Sons e música. Vêm com o jogo como sons do GameMaker: os efeitos são feitos por tools/sons.py e as músicas
+// por tools/musica.py.
 
-// Só se preparam quando o som do aparelho está pronto: no browser isso é depois do primeiro toque
 function ja_sounds_init() {
-	if (global.snd_ready || global.lcg != 0 || !audio_system_is_initialised()) return;
-	global.snd_ready = true;
-	var names = ["jump", "land", "grape", "full", "bubble", "pop", "bounce", "splash", "alert", "hit", "record", "tap", "count",
-		"musica_menu", "musica_desert", "musica_ocean", "musica_florest"];
-	for (var i = 0; i < array_length(names); i++) {
-		var file = "sons/" + names[i] + ".pcm";
-		if (!file_exists(file)) file = names[i] + ".pcm";
-		if (!file_exists(file)) continue;
-		try {
-			var data = buffer_load(file);
-			global.snd[$ names[i]] = audio_create_buffer_sound(data, buffer_s16, 22050, 0, buffer_get_size(data), audio_mono);
-		} catch (problem) {
-			// sem este som joga-se na mesma
-		}
-	}
+	global.snd = {
+		jump: snd_jump, land: snd_land, grape: snd_grape, full: snd_full, bubble: snd_bubble, pop: snd_pop, bounce: snd_bounce,
+		splash: snd_splash, alert: snd_alert, hit: snd_hit, record: snd_record, tap: snd_tap, count: snd_count,
+		musica_menu: snd_musica_menu, musica_desert: snd_musica_desert, musica_ocean: snd_musica_ocean, musica_florest: snd_musica_florest
+	};
 }
 
 function ja_sound(name) {
@@ -25,9 +15,11 @@ function ja_sound(name) {
 
 // A música do ecrã em que se está; na pausa e no fim da partida cala-se
 function ja_music() {
-	ja_sounds_init();
+	if (global.lcg != 0) return;
+	// No browser o som só existe depois do primeiro toque; nos outros aparelhos está sempre pronto
+	if (os_browser != browser_not_a_browser && !audio_system_is_initialised()) return;
 	var name = "";
-	if (SV.sound && global.lcg == 0 && !os_is_paused()) {
+	if (SV.sound && !os_is_paused()) {
 		if (global.screen == "home") name = "menu";
 		else if (!G.paused && G.dead == 0) name = G.course.legs[max(0, G.world)].world;
 	}
@@ -35,5 +27,5 @@ function ja_music() {
 	if (global.playing != -1) audio_stop_sound(global.playing);
 	global.playing = -1;
 	global.song = name;
-	if (name != "" && variable_struct_exists(global.snd, "musica_" + name)) global.playing = audio_play_sound(global.snd[$ "musica_" + name], 2, true);
+	if (name != "" && variable_struct_exists(global.snd, "musica_" + name)) global.playing = audio_play_sound(global.snd[$ "musica_" + name], 2, true, 0.55);
 }

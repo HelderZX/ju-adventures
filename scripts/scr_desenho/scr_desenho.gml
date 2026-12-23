@@ -613,7 +613,14 @@ function ja_draw_home() {
 		ja_draw("ground_desert_r", on ? (ja_sand(i + 1) ? 1 : 2) : 0, i * TILE + 16 - x0, VH - h);
 	}
 	ja_draw("player_run", (global.frame * 0.17) mod 8, 62 - 16, extra + GROUND - 17 - 16);
-	ja_draw("logo", 0, ja_mid(global.art.logo.w), ja_home_y() + 22 + ja_round(sin(global.frame / 40) * 2));
+	// O logótipo é o desenho original, reduzido para um tamanho em que cada pixel dele ocupa um número inteiro
+	// de pixels do ecrã (dois terços, três quartos ou quatro quintos, conforme o aparelho): nada se mistura
+	var f = global.fine;
+	var sc = f == 1 ? 0.75 : max(1, floor(0.8 * f)) / f;
+	var logo = global.art.logo;
+	if (f == 1) gpu_set_texfilter(true);
+	draw_sprite_ext(logo.spr, 0, round((VW - logo.w * sc) / 2 * f) / f + logo.ox * sc, ja_home_y() + 22 + ja_round(sin(global.frame / 40) * 2) + logo.oy * sc, sc, sc, 0, c_white, 1);
+	gpu_set_texfilter(false);
 	ja_button("play", 0);
 	ja_button("sound", 0);
 	if (SV.record > 0) ja_text("Recorde " + string(SV.record), VW - 14, VH - 17, "gold", 1);
@@ -668,11 +675,11 @@ function ja_draw_fade() {
 	}
 }
 
-// Desenha o ecrã atual na folha do jogo. A folha tem o tamanho do ecrã do aparelho (a vista de sempre, ampliada
-// um número inteiro de vezes), e tudo se desenha lá já ampliado: assim o que roda, como a Julia a nadar, roda com
+// Desenha o ecrã atual na folha do jogo. A folha é a vista de sempre ampliada um número inteiro de vezes (até
+// três, ou menos se o aparelho não aguentar), e tudo se desenha lá já ampliado: assim o que roda, como a Julia a nadar, roda com
 // a finura do ecrã em vez de se partir em degraus. Nos testes a folha fica no tamanho da vista, para as fotografias; com "fino" no modo de teste fica como no jogo.
 function ja_paint() {
-	var k = (global.test == "" || string_pos("fino", global.test) > 0) ? global.times : 1;
+	var k = (global.test == "" || string_pos("fino", global.test) > 0) ? min(global.times, global.cap) : 1;
 	global.fine = k;
 	if (!surface_exists(global.surf)) global.surf = surface_create(VW * k, VH * k);
 	surface_set_target(global.surf);
@@ -696,6 +703,22 @@ function ja_paint() {
 	surface_reset_target();
 }
 
+// Mede o tempo de cada imagem. Se o aparelho ficar abaixo das 60 por segundo durante três segundos seguidos,
+// a folha passa a ser desenhada mais pequena, e fica assim até se fechar o jogo.
+function ja_pace() {
+	if (global.frame < 240 || delta_time > 100000) return;
+	global.lag_t += delta_time;
+	if (++global.lag_n < 90) return;
+	global.slow = global.lag_t / global.lag_n > 21000 ? global.slow + 1 : 0;
+	global.lag_t = 0;
+	global.lag_n = 0;
+	if (global.slow < 2 || global.fine <= 1) return;
+	global.slow = 0;
+	global.cap = global.fine - 1;
+	if (surface_exists(global.surf)) surface_free(global.surf);
+	global.surf = -1;
+}
+
 // Põe a folha no ecrã; o acerto final, menor do que um pixel, é suavizado
 function ja_render() {
 	if (global.test == "" && global.frame mod 2 == 0) ja_wave_fill();
@@ -704,9 +727,21 @@ function ja_render() {
 	if (global.test != "") global.t_paint = false;
 	draw_clear(c_black);
 	if (!surface_exists(global.surf)) return;
+	if (global.test == "") ja_pace();
+	var k = global.times;
 	gpu_set_blendenable(false);
-	gpu_set_texfilter(global.fine == global.times);
-	draw_surface_stretched(global.surf, global.ox, global.oy, VW * global.zoom, VH * global.zoom);
+	var sheet = global.surf;
+	if (global.fine != k) {
+		// a folha é mais pequena do que o ecrã: primeiro amplia-se pixel a pixel, para os cantos ficarem vivos
+		if (!surface_exists(global.big)) global.big = surface_create(VW * k, VH * k);
+		surface_set_target(global.big);
+		gpu_set_texfilter(false);
+		draw_surface_stretched(global.surf, 0, 0, VW * k, VH * k);
+		surface_reset_target();
+		sheet = global.big;
+	}
+	gpu_set_texfilter(true);
+	draw_surface_stretched(sheet, global.ox, global.oy, VW * global.zoom, VH * global.zoom);
 	gpu_set_texfilter(false);
 	gpu_set_blendenable(true);
 }

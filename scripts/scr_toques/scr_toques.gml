@@ -226,6 +226,8 @@ function ja_resize() {
 	global.ox = floor((w - VW * s) / 2);
 	global.oy = floor((h - VH * s) / 2);
 	if (surface_exists(global.surf)) surface_free(global.surf);
+	if (surface_exists(global.big)) surface_free(global.big);
+	global.big = -1;
 	global.surf = -1;
 	display_set_gui_maximise(1, 1, 0, 0);
 	if (is_struct(G)) {

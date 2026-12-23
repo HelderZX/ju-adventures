@@ -27,31 +27,6 @@ NAMES = ['player_run', 'player_jump', 'player_swim', 'pidgeon', 'fish1', 'fish2'
 WATER = [(0x00, 0xaf, 0xe9, 255), (0x00, 0xcd, 0xf9, 255), (0x4e, 0xf6, 0xff, 255), (0x94, 0xfd, 0xff, 255)]
 
 
-def smaller(src, k):
-    """O logótipo do menu a três quartos do original. Cada pixel novo fica com a cor que mais área ocupava no
-    sítio dele, sem misturar cores: misturadas, o desenho ficava desfocado. O contorno escuro pesa mais na
-    escolha, para não se partir onde só tinha um pixel."""
-    colors = [c for n, c in sorted(src.getcolors(100000), reverse=True) if c[3] == 255]
-    ink = min(colors, key=lambda c: sum(c[:3]))
-    w, h = round(src.width * k), round(src.height * k)
-    px = src.load()
-    out = Image.new('RGBA', (w, h))
-    for y in range(h):
-        y0, y1 = y / k, (y + 1) / k
-        for x in range(w):
-            x0, x1 = x / k, (x + 1) / k
-            votes = {}
-            for j in range(int(y0), min(src.height, int(y1 - 1e-9) + 1)):
-                tall = min(y1, j + 1) - max(y0, j)
-                for i in range(int(x0), min(src.width, int(x1 - 1e-9) + 1)):
-                    c = px[i, j] if px[i, j][3] >= 128 else (0, 0, 0, 0)
-                    votes[c] = votes.get(c, 0) + tall * (min(x1, i + 1) - max(x0, i))
-            if ink in votes:
-                votes[ink] *= 1.7
-            out.putpixel((x, y), max(votes, key=votes.get))
-    return out
-
-
 def main():
     sprites = {n: frames(n) for n in NAMES}
     for i in range(1, 5):
@@ -62,7 +37,6 @@ def main():
     light = wave.copy()
     light.putdata([up.get(p, p) for p in wave.getdata()])
     sprites.update(wave=[wave], wave_light=[light])
-    sprites['logo'] = [smaller(sprites['logo'][0], 0.75)]
     sprites.update({k: [v] for k, v in scenery().items()})
     sprites.update(pieces())
     sprites.update(interface())

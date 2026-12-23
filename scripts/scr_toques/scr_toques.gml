@@ -21,7 +21,7 @@ function ja_button_on(name) {
 
 function ja_button_at(name) {
 	switch (name) {
-		case "play": return [ja_mid(80), ja_home_y() + 160];
+		case "play": return [ja_mid(80), ja_home_y() + 150];
 		case "sound": return [VW - 36, 8];
 		case "pause": return [VW - 36, 8];
 		case "resume": return [ja_mid(112), ja_panel_y() + 46];

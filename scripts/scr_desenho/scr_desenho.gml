@@ -544,12 +544,12 @@ function ja_draw_home() {
 		ja_draw("ground_desert_r", on ? (ja_sand(i + 1) ? 1 : 2) : 0, i * TILE + 16 - x0, VH - h);
 	}
 	ja_draw("player_run", (global.frame * 0.17) mod 8, 62 - 16, extra + GROUND - 17 - 16);
-	ja_draw("logo", 0, ja_mid(306), ja_home_y() + 3 + ja_round(sin(global.frame / 40) * 2));
+	ja_draw("logo", 0, ja_mid(global.art.logo.w), ja_home_y() + 22 + ja_round(sin(global.frame / 40) * 2));
 	ja_button("play", 0);
 	ja_button("sound", 0);
 	if (SV.record > 0) ja_text("Recorde " + string(SV.record), VW - 14, VH - 17, "gold", 1);
 	// O número da versão, para se ver logo se o jogo instalado é o último
-	ja_text("v" + string(VERSION), 6, 6);
+	ja_text("v0." + string(VERSION), 6, 6);
 }
 
 function ja_draw_pause() {

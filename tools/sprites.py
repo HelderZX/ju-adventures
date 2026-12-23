@@ -27,6 +27,30 @@ NAMES = ['player_run', 'player_jump', 'player_swim', 'pidgeon', 'fish1', 'fish2'
 WATER = [(0x00, 0xaf, 0xe9, 255), (0x00, 0xcd, 0xf9, 255), (0x4e, 0xf6, 0xff, 255), (0x94, 0xfd, 0xff, 255)]
 
 
+def smaller(src, k):
+    """O logótipo do menu a três quartos do original: reduzido, reposto nas cores do desenho e com o contorno
+    escuro refeito à volta, que a redução apagava."""
+    colors = [c for n, c in sorted(src.getcolors(100000), reverse=True) if c[3] == 255]
+    ink = min(colors, key=lambda c: sum(c[:3]))
+    pre = src.copy()
+    pre.putdata([(r * a // 255, g * a // 255, b * a // 255, a) for r, g, b, a in src.getdata()])
+    w, h = round(src.width * k), round(src.height * k)
+    small = pre.resize((w, h), Image.LANCZOS).load()
+    out = Image.new('RGBA', (w, h))
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = small[x, y]
+            if a >= 128:
+                c = [min(255, v * 255 // a) for v in (r, g, b)]
+                out.putpixel((x, y), min(colors, key=lambda p: sum((p[i] - c[i]) ** 2 for i in range(3))))
+    solid = out.copy().load()
+    for y in range(h):
+        for x in range(w):
+            if solid[x, y][3] and any(not (0 <= i < w and 0 <= j < h) or not solid[i, j][3] for i, j in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))):
+                out.putpixel((x, y), ink)
+    return out
+
+
 def main():
     sprites = {n: frames(n) for n in NAMES}
     for i in range(1, 5):
@@ -37,6 +61,7 @@ def main():
     light = wave.copy()
     light.putdata([up.get(p, p) for p in wave.getdata()])
     sprites.update(wave=[wave], wave_light=[light])
+    sprites['logo'] = [smaller(sprites['logo'][0], 0.75)]
     sprites.update({k: [v] for k, v in scenery().items()})
     sprites.update(pieces())
     sprites.update(interface())

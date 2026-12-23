@@ -2,9 +2,9 @@
   "$GMSprite": "v2",
   "%Name": "spr_logo",
   "bboxMode": 0,
-  "bbox_bottom": 151,
+  "bbox_bottom": 113,
   "bbox_left": 0,
-  "bbox_right": 305,
+  "bbox_right": 229,
   "bbox_top": 0,
   "collisionKind": 1,
   "collisionTolerance": 0,
@@ -22,7 +22,7 @@
   ],
   "gridX": 0,
   "gridY": 0,
-  "height": 152,
+  "height": 114,
   "HTile": false,
   "layers": [
     {
@@ -143,5 +143,5 @@
   },
   "type": 0,
   "VTile": false,
-  "width": 306,
+  "width": 230,
 }

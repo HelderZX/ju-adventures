@@ -341,24 +341,34 @@ function ja_ring(px, py, big) {
 	ja_rect(px + 3, py + 1, 1, 2, 0xffffff);
 }
 
-// A superfície, entre as colunas a e b: o desenho original da água, levado por uma onda que anda. Cada coluna
-// sobe e desce com a onda, em faixas de quatro linhas, um pouco menos e um pouco mais tarde à medida que desce;
-// as cristas levam um pixel de espuma e atrás de cada uma passa uma faixa de luz, um tom acima.
-// Desenha-se atrás do chão e outra vez, igual e meio transparente, por cima da Julia: no ecrã é uma água só.
-function ja_water(left, sea_y, a, b) {
-	// A onda ocupa as 23 linhas acima do nível do mar: debaixo de água fica fora do ecrã e não se desenha
-	if (sea_y < 1 || sea_y - 23 >= VH) return;
-	var turn = 2 * pi * (global.frame mod 120) / 120;
+// A superfície do mar: o desenho original da água, levado por uma onda que anda. Cada coluna sobe e desce com a
+// onda, em faixas de quatro linhas, um pouco menos e um pouco mais tarde à medida que desce; as cristas levam um
+// pixel de espuma e atrás de cada uma passa uma faixa de luz, um tom acima.
+// Desenhar isto coluna a coluna a cada imagem pesava demasiado num telemóvel. A onda repete-se de 736 em 736
+// colunas e de dois em dois segundos, por isso guarda-se em 60 imagens prontas e no jogo só se colam bocados delas.
+#macro WAVE_W 736
+#macro WAVE_H 24
+
+// Só se chama fora de um recorte do ecrã: o recorte aplicava-se também à imagem que aqui se pinta
+function ja_wave_image(k) {
+	var img = global.waves[k];
+	if (surface_exists(img)) return img;
+	img = surface_create(WAVE_W, WAVE_H);
+	global.waves[k] = img;
+	var keep = [global.sx, global.sy, global.alpha];
+	global.sx = 0;
+	global.sy = 0;
+	global.alpha = 1;
+	surface_set_target(img);
+	gpu_set_scissor(0, 0, WAVE_W, WAVE_H);
+	draw_clear_alpha(c_black, 0);
+	var turn = 2 * pi * (k * 2) / 120;
 	// A altura da onda de meio em meio pixel; repete-se de 46 em 46
 	var tab = array_create(92);
 	for (var i = 0; i < 92; i++) tab[i] = 1.6 * sin(pi * i / 46 - turn) + 0.9 * sin(pi * i / 23 + 2 * turn);
-	var top = sea_y - 20;
-	var lx = floor(left);
+	var top = 3;
 	var centre = 46 * (pi / 2 + turn - 0.9) / (2 * pi);
-	a = max(0, floor(a));
-	b = min(VW, ceil(b));
-	for (var px = a; px < b; px++) {
-		var wx = px + lx;
+	for (var wx = 0; wx < WAVE_W; wx++) {
 		var col = wx mod 32;
 		// As linhas do desenho que a luz apanha nesta coluna: quatro seguidas, de 23 em 23
 		var from = (((centre - wx - 3.92) mod 46) + 46) mod 46 / 2;
@@ -372,19 +382,55 @@ function ja_water(left, sea_y, a, b) {
 			if (s1 > 19) {
 				// abaixo do desenho continua a última linha dele
 				var over = min(s1 - 19, s1 - s0 + 1);
-				ja_part("wave", col, 19, 1, 1, px, top + y1 - over + 1, 1, over);
+				ja_part("wave", col, 19, 1, 1, wx, top + y1 - over + 1, 1, over);
 				s1 = 19;
 			}
 			if (s1 < s0) continue;
-			ja_part("wave", col, s0, 1, s1 - s0 + 1, px, top + y0, 1, s1 - s0 + 1);
+			ja_part("wave", col, s0, 1, s1 - s0 + 1, wx, top + y0, 1, s1 - s0 + 1);
 			for (var run = from; run > -4; run -= 23) {
 				var lo = max(s0, ceil(run), 2);
 				var hi = min(s1, floor(run + 3.92), 18);
-				if (hi >= lo) ja_part("wave_light", col, lo, 1, hi - lo + 1, px, top + y0 + lo - s0, 1, hi - lo + 1);
+				if (hi >= lo) ja_part("wave_light", col, lo, 1, hi - lo + 1, wx, top + y0 + lo - s0, 1, hi - lo + 1);
 			}
 		}
 		var h = tab[(wx * 2) mod 92];
-		if (h > 1.3) ja_rect(px, top + 1 - round(h), 1, 1, 0xffffff, global.alpha);
+		if (h > 1.3) ja_rect(wx, top + 1 - round(h), 1, 1, 0xffffff, 1);
+	}
+	surface_reset_target();
+	ja_clip_off();
+	global.sx = keep[0];
+	global.sy = keep[1];
+	global.alpha = keep[2];
+	return img;
+}
+
+// Prepara uma imagem da onda que ainda falte, uma de cada vez, para estarem todas prontas antes do mar
+function ja_wave_fill() {
+	for (var n = 0; n < 60; n++) {
+		var k = (global.wave_next + n) mod 60;
+		if (!surface_exists(global.waves[k])) {
+			ja_wave_image(k);
+			global.wave_next = k + 1;
+			return;
+		}
+	}
+}
+
+// A onda entre as colunas a e b do ecrã. Desenha-se atrás do chão e outra vez, igual e meio transparente, por
+// cima da Julia: no ecrã é uma água só.
+function ja_water(left, sea_y, a, b) {
+	// A onda ocupa as 23 linhas acima do nível do mar: debaixo de água fica fora do ecrã e não se desenha
+	if (sea_y < 1 || sea_y - 23 >= VH) return;
+	var img = ja_wave_image((global.frame mod 120) div 2);
+	var lx = floor(left);
+	a = max(0, floor(a));
+	b = min(VW, ceil(b));
+	var px = a;
+	while (px < b) {
+		var from = (((px + lx) mod WAVE_W) + WAVE_W) mod WAVE_W;
+		var w = min(WAVE_W - from, b - px);
+		draw_surface_part_ext(img, from, 0, w, WAVE_H, px + global.sx, sea_y - 23 + global.sy, 1, 1, c_white, global.alpha);
+		px += w;
 	}
 }
 
@@ -404,6 +450,8 @@ function ja_draw_game() {
 	var many = array_length(seas);
 	var sea_y = SEA - cam;
 	if (sea_y > 0) ja_sky(ja_land_world(c, g.scroll + JULIA_X), g.scroll + 500, ja_land_top(), cam);
+	// A imagem da onda desta vez fica pronta antes de haver recortes
+	if (many > 0 && sea_y >= 1 && sea_y - 23 < VH) ja_wave_image((global.frame mod 120) div 2);
 	for (var i = 0; i < many; i++) {
 		ja_clip(seas[i][0] - 4, seas[i][1] + 4, 0);
 		if (sea_y > -20) ja_water(left, sea_y, seas[i][0] - 4, seas[i][1] + 4);
@@ -625,6 +673,7 @@ function ja_paint() {
 
 // Amplia a folha um número inteiro de vezes; o acerto final, menor do que um pixel, é suavizado
 function ja_render() {
+	if (global.test == "" && global.frame mod 2 == 0) ja_wave_fill();
 	// Nos testes pinta-se uma vez por fotografia: pintar faz andar as animações
 	if (global.test == "" || global.t_paint) ja_paint();
 	if (global.test != "") global.t_paint = false;

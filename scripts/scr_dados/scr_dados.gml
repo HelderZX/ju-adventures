@@ -89,6 +89,8 @@ function ja_init() {
 	// toque não chegava ao jogo como toque. Desligado, cada toque é um toque
 	device_mouse_dbclick_enable(false);
 	global.upright = false;
+	global.waves = array_create(60, -1); // as imagens da onda do mar, feitas à medida que são precisas
+	global.wave_next = 0;
 
 	global.surf = -1; // a folha de pixels do jogo
 	global.big = -1;  // a mesma, ampliada um número inteiro de vezes

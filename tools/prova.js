@@ -91,7 +91,7 @@ function script(seed) {
     [starts[2] - 130, 'foto parede'], [starts[2] - 40, 'foto saida'], [starts[2] + 40, 'foto floresta'], [starts[2] + 600, 'foto floresta2'],
     [starts[3] + 500, 'foto oceano3'], [starts[4] + 60, 'foto deserto3'],
   ]
-  if (full && full + 31 < acts.length) at.push([full + 2, 'foto barra'], [full + 3, 'bolha x'], [full + 30, 'foto bolha'], [full + 400, 'foto bolha2'])
+  if (full && full + 31 < acts.length) at.push([full + 2, 'foto barra'], [full + 30, 'foto especial'], [full + 70, 'foto especial2'], [full + 71, 'bolha x'], [full + 100, 'foto bolha'], [full + 470, 'foto bolha2'])
   at.sort((a, b) => a[0] - b[0])
   const lines = ['t 20 foto inicio', 't 1 botao play', 't 14 foto fecho']
   for (const [s, first, ...rest] of at) lines.push(`s ${s} ${first}`, ...rest)

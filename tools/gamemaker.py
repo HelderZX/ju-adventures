@@ -29,6 +29,9 @@ SKIP = {'icon_play', 'button_shake', 'button_still', 'water'}
 # Por onde roda a Julia: o centro do corpo
 ORIGINS = {'player_run': (16, 16), 'player_jump': (16, 16), 'player_swim': (17, 14)}
 
+# O número da versão, que aparece no menu do jogo e vai no pacote Android. Sobe 1 em versao.txt a cada publicação.
+VERSION = int((ROOT / 'versao.txt').read_text().strip())
+
 
 def folder(name):
     if name.startswith(('bg', 'forest_', 'menu_', 'wave')):
@@ -133,6 +136,7 @@ def sprites():
     out.mkdir(parents=True, exist_ok=True)
     (out / 'scr_sprites.gml').write_text(
         '// Feito por tools/gamemaker.py a partir dos desenhos: não editar à mão.\n\n'
+        f'#macro VERSION {VERSION}\n\n'
         'function ja_art_init() {\n\tglobal.art = {};\n' + lines + '\n'
         '\t// Cada letra: o quadro no desenho das letras e a largura\n\tglobal.letters = {};\n' + glyphs + '\n}\n\n'
         'function ja_art_add(name, spr) {\n'
@@ -256,7 +260,7 @@ def options():
     path = ROOT / 'options/android/options_android.yy'
     android = load(path)
     android.update(
-        option_android_display_name="Julia's Adventures", option_android_version='1.0.0.1',
+        option_android_display_name="Julia's Adventures", option_android_version=f'1.0.{VERSION}.{VERSION}',
         option_android_package_domain='com', option_android_package_company='helderzx', option_android_package_product='juliasadventures',
         option_android_orient_portrait=False, option_android_orient_portrait_flipped=False,
         option_android_orient_landscape=True, option_android_orient_landscape_flipped=True,

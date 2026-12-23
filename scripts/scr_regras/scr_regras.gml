@@ -16,7 +16,7 @@ function ja_new_game() {
 		course: ja_course(seed), seed: seed, j: ja_new_julia(), scroll: 0, v: 0, steps: 0,
 		grapes: 0, charge: 0, safe: 0, leaving: false, cam: ja_land_top(), cam_v: 0, off: ja_offset(),
 		bits: [], pops: [], splashes: [], bubbles: [],
-		run: 0, jump_frame: 0, swim: 0, angle: 0, bubble_frame: 0, full_frame: 0, ready: 0,
+		run: 0, jump_frame: 0, swim: 0, angle: 0, bubble_frame: 0, full_frame: 0, ready: -1,
 		dead: 0, fin: 0, shake: 0, freeze: 0, flash: 0, paused: false, resume: 0,
 		world: -1, banner: 0, old_record: SV.record, jump: false, drop: false, why: "", points: 0,
 	};

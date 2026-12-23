@@ -182,16 +182,17 @@ function ja_zoom(name, i, cx, cy, k) {
 // das uvas, e de segundo e meio em segundo e meio larga uma onda dourada que se desfaz. Nada pisca.
 function ja_special(px, py) {
 	var g = G;
-	if (!ja_can_bubble()) { g.ready = 0; return; }
-	var t = g.ready;
-	g.ready++;
+	if (!ja_can_bubble()) { g.ready = -1; return; }
+	// conta em passos do jogo desde que a barra encheu, para parar com ele na pausa
+	if (g.ready < 0) g.ready = g.steps;
+	var t = g.steps - g.ready;
 	var k = t < 14 ? global.pop[t] : 1;
 	var age = (t - 14) mod 90;
 	if (t >= 14 && age < 36) {
 		// um anel de dois pixels, linha a linha, à esquerda e à direita do centro
 		var r = 27 + age * 0.33;
 		var alpha = 0.9 * (1 - age / 36);
-		for (var m = 0; m < r; m++) {
+		for (var m = 0; m + 0.5 < r; m++) { // nunca além do raio: a raiz de um número negativo estragava o desenho
 			var dy = m + 0.5;
 			var outer = floor(sqrt(r * r - dy * dy) + 0.5);
 			var inner = dy < r - 2 ? floor(sqrt((r - 2) * (r - 2) - dy * dy) + 0.5) : 0;
@@ -547,6 +548,8 @@ function ja_draw_home() {
 	ja_button("play", 0);
 	ja_button("sound", 0);
 	if (SV.record > 0) ja_text("Recorde " + string(SV.record), VW - 14, VH - 17, "gold", 1);
+	// O número da versão, para se ver logo se o jogo instalado é o último
+	ja_text("v" + string(VERSION), 6, 6);
 }
 
 function ja_draw_pause() {

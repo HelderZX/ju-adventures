@@ -4,7 +4,8 @@
 
 Escreve sounds/snd_musica_<nome>/snd_musica_<nome>.ogg, uma por ecrã (menu, desert, ocean, florest). Cada uma dá
 a volta sem emenda: o eco e a sala de cada instrumento continuam do fim para o princípio. Com uma pasta, deixa lá
-também cada música em pistas separadas (melodia, acompanhamento, baixo, percussão), para abrir num editor de som.
+também cada música em pistas separadas (melodia, acompanhamento, baixo, percussão), para abrir num editor de som,
+e a partitura em MIDI, para abrir num programa de música e mexer nas notas.
 Precisa de numpy, scipy e ffmpeg.
 """
 import subprocess
@@ -202,9 +203,13 @@ class Song:
         self.step = 60 / bpm / 4  # uma semicolcheia, em segundos
         self.n = int(round(bars * 16 * self.step * SR))
         self.tracks = {}
+        self.bpm = bpm
+        self.notes = []  # (pista, instrumento, semicolcheia, nota, duração, força), para a partitura em MIDI
 
-    def add(self, track, at, x, gain=1.0, pan=0.0):
+    def add(self, track, at, x, gain=1.0, pan=0.0, name=None):
         """Põe um som na pista, a começar na semicolcheia `at`; o que passa do fim continua no princípio."""
+        if name:
+            self.notes.append((track, name, at, DRUMS[name], 1, gain))
         buf = self.tracks.setdefault(track, np.zeros((2, self.n)))
         left, right = gain * np.cos((pan + 1) * np.pi / 4), gain * np.sin((pan + 1) * np.pi / 4)
         i = int(round(at * self.step * SR)) % self.n
@@ -216,6 +221,7 @@ class Song:
             i = 0
 
     def play(self, track, inst, at, note, steps, gain=1.0, pan=0.0):
+        self.notes.append((track, inst.__name__, at, note, steps, gain))
         self.add(track, at, inst(hz(note), steps * self.step), gain, pan)
 
     def line(self, track, inst, bar, text, gain=1.0, pan=0.0, legato=0.92, up=0):
@@ -254,7 +260,7 @@ class Song:
         total = sum(stems.values())
         peak = np.max(np.abs(total))
         squash = lambda x: np.tanh(1.6 * x / peak) / np.tanh(1.6) * 0.9
-        return squash(total), {name: s / peak * 0.9 for name, s in stems.items()}
+        return squash(total), {name: s / peak * 0.9 for name, s in stems.items()}, self
 
 
 def halves(bars):
@@ -291,11 +297,11 @@ def menu():
                 s.play('baixo', bass, at, root + 7 if pair[0] == pair[1] else root, 5.5, 0.42)
                 s.play('baixo', bass, at + 6, root, 2, 0.32)
         for i in range(0, 16, 2):
-            s.add('percussao', b * 16 + i, shaker(), 0.22 if i % 4 else 0.12, 0.2)
+            s.add('percussao', b * 16 + i, shaker(), 0.22 if i % 4 else 0.12, 0.2, name='shaker')
         for i, g in ((0, 0.6), (10, 0.4)):
-            s.add('percussao', b * 16 + i, kick(), g)
+            s.add('percussao', b * 16 + i, kick(), g, name='kick')
         for i in (4, 12):
-            s.add('percussao', b * 16 + i, rim(), 0.22, -0.2)
+            s.add('percussao', b * 16 + i, rim(), 0.22, -0.2, name='rim')
     s.echo('melodia', 3, 0.35, 0.22)
     s.room('melodia', 1.6, 0.22)
     s.room('acompanhamento', 1.4, 0.2)
@@ -323,10 +329,10 @@ def desert():
         s.play('baixo', bass, b * 16 + 8, root, 3.5, 0.45)
         s.play('baixo', bass, b * 16 + 12, root + 7, 3.5, 0.42)
         # maqsum: dum tek . tek dum . tek .
-        for i, hit, g in ((0, dum(), 0.75), (2, tek(), 0.42), (6, tek(), 0.42), (8, dum(), 0.62), (12, tek(), 0.45), (14, tek(640), 0.2), (15, tek(640), 0.16)):
-            s.add('percussao', b * 16 + i, hit, g, 0.15 if i % 4 else -0.1)
+        for i, hit, g in ((0, 'dum', 0.75), (2, 'tek', 0.42), (6, 'tek', 0.42), (8, 'dum', 0.62), (12, 'tek', 0.45), (14, 'tek_high', 0.2), (15, 'tek_high', 0.16)):
+            s.add('percussao', b * 16 + i, dum() if hit == 'dum' else tek(640 if hit == 'tek_high' else 520), g, 0.15 if i % 4 else -0.1, name=hit)
         for i in range(16):
-            s.add('percussao', b * 16 + i, shaker(), 0.1 if i % 2 else 0.05, -0.3)
+            s.add('percussao', b * 16 + i, shaker(), 0.1 if i % 2 else 0.05, -0.3, name='shaker')
         if b % 4 == 0:
             s.play('percussao', bell, b * 16, midi('d7'), 1, 0.07, 0.5)
     s.echo('melodia', 3, 0.3, 0.2)
@@ -360,7 +366,7 @@ def ocean():
         if b % 2 == 0:
             s.add('percussao', b * 16 + 4, wash(32 * s.step), 0.3, -0.4 if b % 4 else 0.4)
         for i in (4, 12):
-            s.add('percussao', b * 16 + i, shaker(), 0.07, 0.3)
+            s.add('percussao', b * 16 + i, shaker(), 0.07, 0.3, name='shaker')
     s.echo('melodia', 3, 0.45, 0.3)
     s.room('melodia', 2.4, 0.35)
     s.echo('acompanhamento', 3, 0.5, 0.4)
@@ -391,13 +397,13 @@ def florest():
             s.play('baixo', bass, at, root if h == 0 or pair[0] != pair[1] else root + 7, 2.6, 0.55)
             s.play('baixo', bass, at + 4, root + 12, 1.6, 0.4)
         for i, g in ((0, 0.7), (6, 0.3), (8, 0.6)):
-            s.add('percussao', b * 16 + i, kick(), g)
+            s.add('percussao', b * 16 + i, kick(), g, name='kick')
         for i in (4, 12):
-            s.add('percussao', b * 16 + i, clap(), 0.3, 0.1)
+            s.add('percussao', b * 16 + i, clap(), 0.3, 0.1, name='clap')
         for i, f in ((2, 900), (7, 1200), (10, 900), (15, 1200)):
-            s.add('percussao', b * 16 + i, wood(f), 0.22, -0.4)
+            s.add('percussao', b * 16 + i, wood(f), 0.22, -0.4, name='wood' if f < 1000 else 'wood_high')
         for i in range(16):
-            s.add('percussao', b * 16 + i, shaker(), (0.16, 0.05, 0.11, 0.05)[i % 4], 0.35)
+            s.add('percussao', b * 16 + i, shaker(), (0.16, 0.05, 0.11, 0.05)[i % 4], 0.35, name='shaker')
     s.echo('melodia', 3, 0.3, 0.16)
     s.room('melodia', 1.1, 0.16)
     s.room('acompanhamento', 0.9, 0.14)
@@ -405,6 +411,54 @@ def florest():
 
 
 SONGS = {'menu': menu, 'desert': desert, 'ocean': ocean, 'florest': florest}
+
+
+# ---------- A partitura: as mesmas notas em MIDI, para abrir e mexer num programa de música ----------
+
+# Os instrumentos daqui nos nomes e números do padrão General MIDI, que qualquer programa conhece
+VOICES = {'flute': ('flauta', 73), 'kalimba': ('kalimba', 108), 'bell': ('sinos', 10), 'reed': ('palheta', 111), 'whistle': ('assobio', 78),
+          'pad': ('fundo', 89), 'bass': ('baixo', 33), 'deep': ('baixo', 32), 'pizz': ('cordas beliscadas', 45), 'oud': ('alaúde', 24)}
+DRUMS = {'kick': 36, 'rim': 37, 'clap': 39, 'shaker': 70, 'wood': 77, 'wood_high': 76, 'dum': 64, 'tek': 63, 'tek_high': 62}
+
+
+def number(v):
+    """Um número no formato de tamanho variável do MIDI."""
+    out = [v & 127]
+    while v > 127:
+        v >>= 7
+        out.insert(0, v & 127 | 128)
+    return bytes(out)
+
+
+def score(song):
+    tick = 120  # uma semicolcheia; a semínima são 480
+    chunk = lambda kind, data: kind + len(data).to_bytes(4, 'big') + data
+    text = lambda kind, s: b'\x00\xff' + bytes([kind]) + number(len(s.encode())) + s.encode()
+    tempo = b'\x00\xff\x51\x03' + round(60000000 / song.bpm).to_bytes(3, 'big') + b'\x00\xff\x58\x04\x04\x02\x18\x08'
+    tracks = [chunk(b'MTrk', tempo + b'\x00\xff\x2f\x00')]
+    groups = {}
+    for track, inst, at, note, steps, gain in song.notes:
+        groups.setdefault((track, 'percussão' if inst in DRUMS else inst), []).append((at, note, steps, gain))
+    channel = 0
+    for (track, inst), notes in groups.items():
+        drums = inst == 'percussão'
+        if drums:
+            ch, head = 9, text(3, 'percussão')
+        else:
+            ch = channel
+            channel += 2 if channel == 8 else 1  # o canal 10 é o da percussão
+            head = text(3, f'{track}: {VOICES[inst][0]}') + bytes([0, 0xc0 | ch, VOICES[inst][1]])
+        events = []
+        for at, note, steps, gain in notes:
+            start = round(at * tick)
+            events.append((start + max(30, round(steps * tick)), 0, bytes([0x80 | ch, note, 0])))
+            events.append((start, 1, bytes([0x90 | ch, note, int(min(127, 40 + gain * 110))])))
+        body, now = head, 0
+        for when, _, data in sorted(events):
+            body += number(when - now) + data
+            now = when
+        tracks.append(chunk(b'MTrk', body + b'\x00\xff\x2f\x00'))
+    return chunk(b'MThd', (1).to_bytes(2, 'big') + len(tracks).to_bytes(2, 'big') + (480).to_bytes(2, 'big')) + b''.join(tracks)
 
 
 def save(path, stereo):
@@ -418,7 +472,7 @@ def save(path, stereo):
 
 def build(stems_folder=None):
     for name, make in SONGS.items():
-        total, stems = make()
+        total, stems, song = make()
         folder = ROOT / 'sounds' / f'snd_musica_{name}'
         folder.mkdir(parents=True, exist_ok=True)
         raw = folder / 'tmp.wav'
@@ -430,6 +484,7 @@ def build(stems_folder=None):
             out = Path(stems_folder) / name
             out.mkdir(parents=True, exist_ok=True)
             save(out / f'{name}.wav', total)
+            (out / f'{name}.mid').write_bytes(score(song))
             for part, x in stems.items():
                 save(out / f'{name}-{part}.wav', x)
         rms = np.sqrt(np.mean(total ** 2))

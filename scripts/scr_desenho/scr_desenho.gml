@@ -306,7 +306,12 @@ function ja_julia(px, py) {
 	var j = g.j;
 	if (g.safe > 0 && g.dead == 0 && global.frame mod 8 < 4) return;
 	if (g.dead > 0) ja_julia_art(j.wet ? "player_swim" : "player_jump", j.wet ? 2 : 5, px, py, g.angle);
-	else if (j.state == "swim" || j.state == "lift") ja_julia_art("player_swim", g.swim mod 10, px, py, abs(g.angle) > 4 ? ja_round(g.angle / 5) * 5 : 0);
+	else if (j.state == "swim" || j.state == "lift") {
+		// Inclinada, usa os desenhos já rodados de 5 em 5 graus (de 40 para cima a 20 para baixo), dez por inclinação
+		var lean = abs(g.angle) > 4 ? clamp(ja_round(g.angle / 5) * 5, -40, 20) : 0;
+		if (lean == 0) ja_julia_art("player_swim", g.swim mod 10, px, py, 0);
+		else ja_julia_art("player_swim_turn", (lean < 0 ? (lean + 40) / 5 : 7 + lean / 5) * 10 + g.swim mod 10, px, py, 0);
+	}
 	else if (j.state == "run") ja_julia_art("player_run", g.run mod 8, px, py, 0);
 	else ja_julia_art("player_jump", g.jump_frame, px, py, 0);
 }

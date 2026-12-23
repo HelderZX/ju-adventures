@@ -2,7 +2,7 @@
 
     python tools/musica.py [pasta das pistas separadas]
 
-Escreve sounds/snd_musica_<nome>/snd_musica_<nome>.ogg, uma por ecrã (menu, desert, ocean, florest). Cada uma dá
+Escreve sounds/snd_musica_<nome>/snd_musica_<nome>.ogg, a do menu e a da partida (menu, jogo). Cada uma dá
 a volta sem emenda: o eco e a sala de cada instrumento continuam do fim para o princípio. Com uma pasta, deixa lá
 também cada música em pistas separadas (melodia, acompanhamento, baixo, percussão), para abrir num editor de som,
 e a partitura em MIDI, para abrir num programa de música e mexer nas notas.
@@ -308,109 +308,58 @@ def menu():
     return s.mixdown({'melodia': 1.0, 'acompanhamento': 0.9, 'baixo': 0.8, 'percussao': 1.0})
 
 
-# ---------- Deserto: caravana. Escala árabe, palheta, alaúde e darbuka. ----------
+# ---------- Jogo: a mesma família da do menu (kalimba e flauta), mais andada. Uma só para a partida toda: ----------
+# quatro partes de oito compassos, a última mais calma, sem bombo, para a volta não cansar.
 
-def desert():
-    s = Song(112, 16)
-    bars = ['D', 'D', 'Eb', 'D', 'D', 'D', 'Cm', 'D', 'Gm', 'Gm', 'D', 'D', 'Eb', 'Cm', 'D', 'D']
-    tune = ['d5:4 eb5:2 f#5:2 g5:4 f#5:2 eb5:2', 'd5:6 c5:2 d5:8', 'eb5:4 g5:2 bb5:2 a5:4 g5:2 f#5:2', 'g5:2 f#5:2 eb5:2 d5:2 d5:8',
-            'a5:4 bb5:2 a5:2 g5:4 f#5:2 g5:2', 'a5:6 c6:2 a5:8', 'g5:4 eb5:2 g5:2 c6:4 bb5:2 a5:2', 'bb5:2 a5:2 g5:2 f#5:2 d5:8',
-            'd6:4 c6:2 bb5:2 a5:4 bb5:2 c6:2', 'd6:6 bb5:2 g5:8', 'a5:2 bb5:2 a5:2 g5:2 f#5:4 a5:4', 'd6:12 -:4',
-            'eb6:4 d6:2 c6:2 bb5:4 g5:4', 'c6:4 bb5:2 a5:2 g5:4 eb5:4', 'f#5:2 g5:2 a5:2 bb5:2 a5:2 g5:2 f#5:2 eb5:2', 'd5:12 -:4']
-    for b, name in enumerate(bars):
-        s.line('melodia', reed, b, tune[b], 0.5)
-        c = chord(name, 3)
-        # o alaúde: tónica, quinta, oitava; nos compassos em ré acaba no meio-tom acima, que é a cor desta escala
-        picks = [c[0], c[2], c[3], c[2], c[0], c[2], c[3] + (1 if name == 'D' else 0), c[2]]
-        for i, k in enumerate(picks):
-            s.play('acompanhamento', oud, b * 16 + i * 2, k + 12, 2, 0.34 if i % 4 == 0 else 0.26, 0.4 if i % 2 else -0.4)
-        root = c[0] - 12
-        s.play('baixo', bass, b * 16, root, 7, 0.55)
-        s.play('baixo', bass, b * 16 + 8, root, 3.5, 0.45)
-        s.play('baixo', bass, b * 16 + 12, root + 7, 3.5, 0.42)
-        # maqsum: dum tek . tek dum . tek .
-        for i, hit, g in ((0, 'dum', 0.75), (2, 'tek', 0.42), (6, 'tek', 0.42), (8, 'dum', 0.62), (12, 'tek', 0.45), (14, 'tek_high', 0.2), (15, 'tek_high', 0.16)):
-            s.add('percussao', b * 16 + i, dum() if hit == 'dum' else tek(640 if hit == 'tek_high' else 520), g, 0.15 if i % 4 else -0.1, name=hit)
-        for i in range(16):
-            s.add('percussao', b * 16 + i, shaker(), 0.1 if i % 2 else 0.05, -0.3, name='shaker')
-        if b % 4 == 0:
-            s.play('percussao', bell, b * 16, midi('d7'), 1, 0.07, 0.5)
-    s.echo('melodia', 3, 0.3, 0.2)
-    s.room('melodia', 1.2, 0.18)
-    s.room('acompanhamento', 1.0, 0.12)
-    s.room('percussao', 0.8, 0.1)
-    return s.mixdown({'melodia': 1.0, 'acompanhamento': 0.85, 'baixo': 0.8, 'percussao': 1.15})
-
-
-# ---------- Oceano: maré. Devagar, sinos com eco, uma voz por cima e ondas a passar. ----------
-
-def ocean():
-    s = Song(80, 16)
-    bars = halves(['Dmaj7', 'Bm7', 'Gmaj7', 'A6', 'Dmaj7', 'Bm7', 'Gmaj7', 'A6',
-                   'Em7', 'F#m7', 'Gmaj7', 'A', 'Em7', 'F#m7', 'Gmaj7/A', 'D'])
-    tune = ['f#5:8 a5:8', 'd6:12 c#6:4', 'b5:8 g5:8', 'a5:12 -:4',
-            'f#5:4 a5:4 d6:8', 'f#6:12 e6:4', 'd6:8 b5:8', 'c#6:12 -:4',
-            'e6:6 d6:2 b5:8', 'c#6:6 b5:2 a5:8', 'b5:4 d6:4 g6:8', 'e6:12 -:4',
-            'g5:4 b5:4 e6:8', 'a5:4 c#6:4 f#6:8', 'g6:4 f#6:4 e6:4 c#6:4', 'd6:12 -:4']
+def jogo():
+    s = Song(108, 32)
+    part_a = ['G', 'Em7', 'Cmaj7', 'D', 'G', 'Em7', 'Cmaj7', 'D']
+    bars = halves(part_a + ['Cmaj7', 'D', 'Bm7', 'Em7', 'Cmaj7', 'D', 'G', 'G'] + part_a + ['Em7', 'Cmaj7', 'G', 'D', 'Em7', 'Cmaj7', 'D', 'D'])
+    tune_a = ['b4:4 d5:4 g5:6 -:2', 'e5:6 d5:2 b4:8', 'c5:4 e5:4 g5:6 -:2', 'f#5:6 e5:2 d5:8',
+              'b4:4 d5:4 g5:4 b5:4', 'a5:6 g5:2 e5:8', 'g5:4 e5:4 c5:4 e5:4', 'd5:12 -:4']
+    tune = (tune_a
+            + ['e5:2 g5:2 e5:4 c5:8', 'f#5:2 a5:2 f#5:4 d5:8', 'd5:4 f#5:4 b5:6 a5:2', 'g5:12 -:4',
+               'e5:2 g5:2 c6:4 b5:4 g5:4', 'a5:6 f#5:2 d5:8', 'g5:4 b5:4 d6:8', 'b5:8 -:8']
+            + tune_a[:7] + ['d5:8 f#5:4 a5:4']
+            + ['g5:8 b5:8', 'e6:12 d6:4', 'b5:8 g5:8', 'a5:12 -:4', 'g5:4 b5:4 e6:8', 'g6:8 e6:8', 'f#6:4 e6:4 d6:4 a5:4', 'd6:8 -:8'])
     for b, pair in enumerate(bars):
-        s.line('melodia', whistle, b, tune[b], 0.42, legato=1.0)
+        calm = b >= 24
+        if calm:
+            s.line('melodia', bell, b, tune[b], 0.3, 0.2)
+        else:
+            s.line('melodia', flute, b, tune[b], 0.52)
+            if b >= 16:
+                s.line('melodia', kalimba, b, tune[b], 0.15, 0.3, up=12)
         for h, name in enumerate(pair):
             at = b * 16 + h * 8
             c = chord(name, 4)
-            for i, k in enumerate((0, 1, 2, 3) if h == 0 else ((4, 3, 2, 1) if pair[0] == pair[1] else (0, 1, 2, 3))):
-                note = c[0] + 12 if k == 4 else c[k]
-                s.play('acompanhamento', bell, at + i * 2, note + 12, 2, 0.2, 0.5 if i % 2 else -0.5)
-            for k in chord(name, 3):
-                s.play('acompanhamento', pad, at, k + (12 if k < midi('e3') else 0), 8, 0.12)
-            s.play('baixo', deep, at, chord(name, 2)[0], 7.5, 0.55)
-        if b % 2 == 0:
-            s.add('percussao', b * 16 + 4, wash(32 * s.step), 0.3, -0.4 if b % 4 else 0.4)
-        for i in (4, 12):
-            s.add('percussao', b * 16 + i, shaker(), 0.07, 0.3, name='shaker')
-    s.echo('melodia', 3, 0.45, 0.3)
-    s.room('melodia', 2.4, 0.35)
-    s.echo('acompanhamento', 3, 0.5, 0.4)
-    s.room('acompanhamento', 2.2, 0.3)
-    return s.mixdown({'melodia': 1.0, 'acompanhamento': 0.95, 'baixo': 0.7, 'percussao': 1.1})
-
-
-# ---------- Floresta: trilho. Depressa e aos saltos, flauta, cordas beliscadas e madeiras. ----------
-
-def florest():
-    s = Song(126, 16)
-    bars = halves(['G', 'G', 'C', 'D', 'G', 'Em', 'C/D', 'G', 'Em', 'Em', 'C', 'G', 'Am', 'C', 'D', 'D'])
-    tune = ['g5:2 b5:2 d6:4 b5:2 d6:2 e6:4', 'd6:2 b5:2 g5:4 a5:2 b5:2 -:4', 'c6:2 e6:2 g6:4 e6:2 c6:2 e6:4', 'd6:2 e6:2 f#6:4 a5:4 -:4',
-            'g5:2 b5:2 d6:4 b5:2 d6:2 g6:4', 'e6:2 d6:2 b5:4 g5:2 b5:2 e5:4', 'c6:2 e6:2 c6:2 g5:2 d6:2 f#6:2 d6:2 a5:2', 'g5:8 b5:2 d6:2 g6:4',
-            'e6:4 b5:2 e6:2 g6:4 f#6:2 e6:2', 'b5:6 g5:2 e5:8', 'e6:4 c6:2 e6:2 g6:4 e6:2 c6:2', 'd6:6 b5:2 g5:8',
-            'a5:2 c6:2 e6:4 c6:2 e6:2 a6:4', 'g6:2 e6:2 c6:4 e6:2 g6:2 e6:4', 'f#6:2 d6:2 a5:2 d6:2 f#6:2 a5:2 d6:2 f#6:2', 'a5:4 b5:4 c6:4 d6:2 f#6:2']
-    for b, pair in enumerate(bars):
-        s.line('melodia', flute, b, tune[b], 0.5, legato=0.8)
-        if b >= 8:
-            s.line('melodia', kalimba, b, tune[b], 0.14, -0.3)
-        for h, name in enumerate(pair):
-            at = b * 16 + h * 8
-            c = chord(name, 4)
-            for i in (2, 6):
-                for n, k in enumerate(c[:3]):
-                    s.play('acompanhamento', pizz, at + i, k, 2, 0.24, (-0.5, 0, 0.5)[n])
+            for i, k in enumerate((0, 2, 1, 2) if h == 0 else (3, 2, 1, 2)):
+                s.play('acompanhamento', kalimba, at + i * 2, c[k], 2, 0.28 if i else 0.38, -0.35 if i % 2 else 0.35)
+            for k in chord(name, 3)[:3]:
+                s.play('acompanhamento', pad, at, k + 12, 8, 0.13 if calm else 0.09)
             root = chord(name, 2)[0]
-            s.play('baixo', bass, at, root if h == 0 or pair[0] != pair[1] else root + 7, 2.6, 0.55)
-            s.play('baixo', bass, at + 4, root + 12, 1.6, 0.4)
-        for i, g in ((0, 0.7), (6, 0.3), (8, 0.6)):
-            s.add('percussao', b * 16 + i, kick(), g, name='kick')
-        for i in (4, 12):
-            s.add('percussao', b * 16 + i, clap(), 0.3, 0.1, name='clap')
-        for i, f in ((2, 900), (7, 1200), (10, 900), (15, 1200)):
-            s.add('percussao', b * 16 + i, wood(f), 0.22, -0.4, name='wood' if f < 1000 else 'wood_high')
-        for i in range(16):
-            s.add('percussao', b * 16 + i, shaker(), (0.16, 0.05, 0.11, 0.05)[i % 4], 0.35, name='shaker')
-    s.echo('melodia', 3, 0.3, 0.16)
-    s.room('melodia', 1.1, 0.16)
-    s.room('acompanhamento', 0.9, 0.14)
-    return s.mixdown({'melodia': 1.0, 'acompanhamento': 0.9, 'baixo': 0.8, 'percussao': 0.95})
+            if calm:
+                s.play('baixo', bass, at, root, 7.5, 0.42)
+            else:
+                s.play('baixo', bass, at, root if h == 0 else root + 7, 3, 0.5)
+                s.play('baixo', bass, at + 4, root, 1.8, 0.36)
+                s.play('baixo', bass, at + 6, root + 12, 1.8, 0.34)
+        for i in range(0, 16, 2):
+            s.add('percussao', b * 16 + i, shaker(), (0.2 if i % 4 else 0.1) * (0.6 if calm else 1), 0.2, name='shaker')
+        if not calm:
+            for i, g in ((0, 0.62), (8, 0.5), (10, 0.3)):
+                s.add('percussao', b * 16 + i, kick(), g, name='kick')
+            for i in (4, 12):
+                s.add('percussao', b * 16 + i, rim(), 0.24, -0.2, name='rim')
+            if b % 2:
+                s.add('percussao', b * 16 + 14, wood(900), 0.16, 0.4, name='wood')
+    s.echo('melodia', 3, 0.35, 0.22)
+    s.room('melodia', 1.6, 0.22)
+    s.room('acompanhamento', 1.4, 0.2)
+    return s.mixdown({'melodia': 1.0, 'acompanhamento': 0.9, 'baixo': 0.8, 'percussao': 1.0})
 
 
-SONGS = {'menu': menu, 'desert': desert, 'ocean': ocean, 'florest': florest}
+SONGS = {'menu': menu, 'jogo': jogo}
 
 
 # ---------- A partitura: as mesmas notas em MIDI, para abrir e mexer num programa de música ----------

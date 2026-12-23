@@ -52,6 +52,46 @@ def smaller(src, k):
     return out
 
 
+TURNS = [-40, -35, -30, -25, -20, -15, -10, -5, 5, 10, 15, 20]
+
+
+def double(img):
+    """Duplica o tamanho alisando os degraus das diagonais (Scale2x), sem inventar cores."""
+    w, h = img.size
+    src = img.load()
+    out = Image.new('RGBA', (w * 2, h * 2))
+    dst = out.load()
+    at = lambda x, y: src[min(w - 1, max(0, x)), min(h - 1, max(0, y))]
+    for y in range(h):
+        for x in range(w):
+            p, a, b, c, d = src[x, y], at(x, y - 1), at(x + 1, y), at(x - 1, y), at(x, y + 1)
+            dst[x * 2, y * 2] = c if c == a and c != d and a != b else p
+            dst[x * 2 + 1, y * 2] = b if a == b and a != c and b != d else p
+            dst[x * 2, y * 2 + 1] = c if d == c and d != b and c != a else p
+            dst[x * 2 + 1, y * 2 + 1] = b if b == d and b != a and d != c else p
+    return out
+
+
+def turned(frames, origin, side=48):
+    """A Julia a nadar, inclinada de 5 em 5 graus. Rodar os pixels no ecrã deixava o contorno em serrilha: aqui
+    cada desenho é ampliado oito vezes com as diagonais alisadas, rodado, e reduzido outra vez ficando cada pixel
+    com a cor do seu centro, que é o que mantém os traços de um pixel, como os olhos. Sai um quadro por inclinação e por passo da braçada, à volta do centro do corpo."""
+    out = []
+    for angle in TURNS:
+        for frame in frames:
+            base = Image.new('RGBA', (side, side))
+            base.paste(frame, (side // 2 - origin[0], side // 2 - origin[1]))
+            big = double(double(double(base))).rotate(-angle, Image.NEAREST, center=(side * 4, side * 4))
+            px = big.load()
+            small = Image.new('RGBA', (side, side))
+            for y in range(side):
+                for x in range(side):
+                    c = px[x * 8 + 4, y * 8 + 4]
+                    small.putpixel((x, y), c if c[3] >= 128 else (0, 0, 0, 0))
+            out.append(small)
+    return out
+
+
 def main():
     sprites = {n: frames(n) for n in NAMES}
     for i in range(1, 5):
@@ -63,6 +103,7 @@ def main():
     light.putdata([up.get(p, p) for p in wave.getdata()])
     sprites.update(wave=[wave], wave_light=[light])
     sprites['logo'] = [smaller(sprites['logo'][0], 0.75)]
+    sprites['player_swim_turn'] = turned(sprites['player_swim'], (17, 14))
     sprites.update({k: [v] for k, v in scenery().items()})
     sprites.update(pieces())
     sprites.update(interface())

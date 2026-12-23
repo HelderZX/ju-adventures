@@ -27,7 +27,7 @@ TOOL = Path(r'C:\Program Files\GameMaker\packages\project-tool-win-x64\ProjectTo
 SKIP = {'icon_play', 'button_shake', 'button_still', 'water'}
 
 # Por onde roda a Julia: o centro do corpo
-ORIGINS = {'player_run': (16, 16), 'player_jump': (16, 16), 'player_swim': (17, 14)}
+ORIGINS = {'player_run': (16, 16), 'player_jump': (16, 16), 'player_swim': (17, 14), 'player_swim_turn': (24, 24)}
 
 # O número da versão, que aparece no menu do jogo e vai no pacote Android. Sobe 1 em versao.txt a cada publicação.
 VERSION = int((ROOT / 'versao.txt').read_text().strip())

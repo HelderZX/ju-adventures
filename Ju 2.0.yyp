@@ -294,26 +294,14 @@
     },
     {
       "id": {
-        "name": "snd_musica_desert",
-        "path": "sounds/snd_musica_desert/snd_musica_desert.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "snd_musica_florest",
-        "path": "sounds/snd_musica_florest/snd_musica_florest.yy",
+        "name": "snd_musica_jogo",
+        "path": "sounds/snd_musica_jogo/snd_musica_jogo.yy",
       },
     },
     {
       "id": {
         "name": "snd_musica_menu",
         "path": "sounds/snd_musica_menu/snd_musica_menu.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "snd_musica_ocean",
-        "path": "sounds/snd_musica_ocean/snd_musica_ocean.yy",
       },
     },
     {
@@ -860,6 +848,12 @@
       "id": {
         "name": "spr_player_swim",
         "path": "sprites/spr_player_swim/spr_player_swim.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_player_swim_turn",
+        "path": "sprites/spr_player_swim_turn/spr_player_swim_turn.yy",
       },
     },
     {

@@ -5,7 +5,7 @@ function ja_sounds_init() {
 	global.snd = {
 		jump: snd_jump, land: snd_land, grape: snd_grape, full: snd_full, bubble: snd_bubble, pop: snd_pop, bounce: snd_bounce,
 		splash: snd_splash, alert: snd_alert, hit: snd_hit, record: snd_record, tap: snd_tap, count: snd_count,
-		musica_menu: snd_musica_menu, musica_desert: snd_musica_desert, musica_ocean: snd_musica_ocean, musica_florest: snd_musica_florest
+		musica_menu: snd_musica_menu, musica_jogo: snd_musica_jogo
 	};
 }
 
@@ -13,7 +13,7 @@ function ja_sound(name) {
 	if (SV.sound && global.lcg == 0 && variable_struct_exists(global.snd, name)) audio_play_sound(global.snd[$ name], 1, false);
 }
 
-// A música do ecrã em que se está; na pausa e no fim da partida cala-se
+// Uma música no menu e outra na partida, que segue de mundo em mundo sem recomeçar; na pausa e no fim cala-se
 function ja_music() {
 	if (global.lcg != 0) return;
 	// No browser o som só existe depois do primeiro toque; nos outros aparelhos está sempre pronto
@@ -21,7 +21,7 @@ function ja_music() {
 	var name = "";
 	if (SV.sound && !os_is_paused()) {
 		if (global.screen == "home") name = "menu";
-		else if (!G.paused && G.dead == 0) name = G.course.legs[max(0, G.world)].world;
+		else if (!G.paused && G.dead == 0) name = "jogo";
 	}
 	if (name == global.song) return;
 	if (global.playing != -1) audio_stop_sound(global.playing);

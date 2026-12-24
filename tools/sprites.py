@@ -20,7 +20,7 @@ RES = os.path.join(ROOT, 'android/app/src/main/res')
 
 NAMES = ['player_run', 'player_jump', 'player_swim', 'pidgeon', 'fish1', 'fish2', 'fish3', 'fish4', 'bubble', 'bubble_bright',
          'bubble_colors', 'grape', 'grapeDestroy', 'alert', 'logo', 'scoreboard_bar', 'scoreboard_bar_full', 'water',
-         'bg2', 'bg2_1', 'bg2_back', 'bg2_cover', 'bg3', 'bg3_back', 'bg3_bubbles', 'bg3_shine1',
+         'bg3_bubbles', 'bg3_shine1',
          *(f'obstacle_{w}{i}' for w in ('desert', 'florest') for i in range(1, 5))]
 
 # Os azuis da água, do mais escuro ao mais claro
@@ -68,7 +68,7 @@ def main():
     girl = girl.crop(girl.getbbox())
     scene = Image.new('RGBA', (232, 232))
     for n in ('bg2_back', 'bg2_1', 'bg2'):
-        scene.alpha_composite(sprites[n][0].crop((60, 0, 292, 232)))
+        scene.alpha_composite(frames(n)[0].crop((60, 0, 292, 232)))
     scene = scene.crop((36, 60, 196, 220)).crop((0, 0, 160, 160))
 
     def icon(px, share):

@@ -445,7 +445,7 @@ function sky(world, scroll, top, cam) {
   // As camadas de trás descem mais devagar do que o chão quando a câmara mergulha
   const y = (slow) => Math.round(-(cam - top) * slow) - top
   if (world === 'desert') {
-    rect(0, 0, viewW, viewH, '#378688')
+    rect(0, 0, viewW, viewH, '#2b7585')
     strip('bg2_back', scroll * 0.03, y(0.5))
     strip('bg2_cover', scroll * 0.06 + frame * 0.05, y(0.5) + top)
     strip('bg2_1', scroll * 0.1, y(0.65))
@@ -477,7 +477,7 @@ function sea(scroll, y) {
   draw('bg3_shine1', (frame / 6) % 20, viewW - 330, y)
   strip('bg3_1', scroll * 0.12, y)
   strip('bg3', scroll * 0.28, y)
-  if (over > 0) rect(0, y + VIEW_H, viewW, over, '#00396d')
+  if (over > 0) rect(0, y + VIEW_H, viewW, over, '#062f63')
   const up = Math.floor(frame * 0.35) % VIEW_H
   strip('bg3_bubbles', scroll * 0.6, y - up)
   strip('bg3_bubbles', scroll * 0.6, y - up + VIEW_H)

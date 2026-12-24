@@ -69,7 +69,7 @@ function ja_sky_y(slow, top, cam) {
 
 function ja_sky(world, scroll, top, cam) {
 	if (world == "desert") {
-		ja_rect(0, 0, VW, VH, 0x378688);
+		ja_rect(0, 0, VW, VH, 0x2b7585);
 		ja_strip("bg2_back", scroll * 0.03, ja_sky_y(0.5, top, cam));
 		ja_strip("bg2_cover", scroll * 0.06 + global.frame * 0.05, ja_sky_y(0.5, top, cam) + top);
 		ja_strip("bg2_1", scroll * 0.1, ja_sky_y(0.65, top, cam));
@@ -98,7 +98,7 @@ function ja_sea(scroll, py, a, b) {
 	ja_draw("bg3_shine1", (global.frame / 6) mod 20, VW - 330, py);
 	ja_strip("bg3_1", scroll * 0.12, py);
 	ja_strip("bg3", scroll * 0.28, py);
-	if (over > 0) ja_rect(0, py + VIEW_H, VW, over, 0x00396d);
+	if (over > 0) ja_rect(0, py + VIEW_H, VW, over, 0x062f63);
 	var up = floor(global.frame * 0.35) mod VIEW_H;
 	ja_strip("bg3_bubbles", scroll * 0.6, py - up);
 	ja_strip("bg3_bubbles", scroll * 0.6, py - up + VIEW_H);

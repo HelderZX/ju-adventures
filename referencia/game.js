@@ -451,7 +451,7 @@ function sky(world, scroll, top, cam) {
     strip('bg2_1', scroll * 0.1, y(0.65))
     strip('bg2', scroll * 0.2, y(0.8))
   } else {
-    rect(0, 0, viewW, viewH, '#29544d')
+    rect(0, 0, viewW, viewH, '#1d4a4c')
     strip('forest_back', scroll * 0.03, y(0.5))
     strip('forest_far', scroll * 0.1, y(0.6))
     // Os troncos continuam para cima em ecrãs altos

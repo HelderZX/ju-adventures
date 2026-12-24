@@ -75,7 +75,7 @@ function ja_sky(world, scroll, top, cam) {
 		ja_strip("bg2_1", scroll * 0.1, ja_sky_y(0.65, top, cam));
 		ja_strip("bg2", scroll * 0.2, ja_sky_y(0.8, top, cam));
 	} else {
-		ja_rect(0, 0, VW, VH, 0x29544d);
+		ja_rect(0, 0, VW, VH, 0x1d4a4c);
 		ja_strip("forest_back", scroll * 0.03, ja_sky_y(0.5, top, cam));
 		ja_strip("forest_far", scroll * 0.1, ja_sky_y(0.6, top, cam));
 		// Os troncos continuam para cima em ecrãs altos

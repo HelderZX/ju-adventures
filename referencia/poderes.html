@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt" data-poderes>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1f2f55">
+  <meta name="description" content="Corre, salta e nada com a Julia pelo deserto, pelo oceano e pela floresta.">
+  <title>Poderes do Ju Adventures</title>
+  <meta name="claude:search" content="Jogo de plataformas em pixel art para experimentar três poderes: pombos que levam a Julia pelo ar, um espadarte que ela monta e que espeta peixes no bico, e uma parreira que cresce à frente dela. Escolhe-se o poder no ecrã inicial e joga-se com o teclado ou com toques, com o telemóvel deitado.">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #131313; overscroll-behavior: none; }
+    body { display: grid; place-items: center; }
+    canvas { display: block; touch-action: none; user-select: none; -webkit-user-select: none;
+      -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+    #poderes { position: fixed; inset: auto 0 max(10px, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 10px; }
+    #poderes[hidden] { display: none; }
+    #poderes button { min-height: 44px; padding: 6px 16px; border: 3px solid #131313; background: #ffc825; color: #131313;
+      font: 700 16px/1.2 system-ui, sans-serif; cursor: pointer; }
+    #poderes button:hover, #poderes button:focus-visible { background: #ffeb57; outline: 3px solid #ffffff; }
+  </style>
+</head>
+<body>
+  <canvas id="game" role="img" aria-label="Julia's Adventures"></canvas>
+  <nav id="poderes" aria-label="Experimentar um poder" hidden>
+    <button data-world="0">Pombos</button>
+    <button data-world="1">Espetada</button>
+    <button data-world="2">Parreira</button>
+  </nav>
+  <script src="sprites.js"></script>
+  <script src="course.js"></script>
+  <script src="powers.js"></script>
+  <script src="powers-draw.js"></script>
+  <script src="game.js"></script>
+  <script>
+    // Começa no mundo do poder escolhido, já com a barra cheia
+    {
+      const nav = document.getElementById('poderes')
+      const plain = newGame
+      let world = null
+      newGame = () => {
+        plain()
+        if (world === null) return
+        const { course, j } = game
+        while (course.legs.length <= world + 1) course.addLeg()
+        const leg = course.legs[world]
+        // Os primeiros blocos de cada mundo são sempre planos e sem perigos
+        const k = leg.from + (leg.sea ? 9 : 2)
+        game.scroll = k * TILE
+        game.world = world
+        game.power = GRAPES_TO_WORLD_POWER
+        game.j.y = leg.sea ? course.laneAt(leg, game.scroll + JULIA_X) : course.surface(game.scroll + JULIA_X) - 17
+        if (leg.sea) { j.state = 'swim'; j.ground = false; game.cam = SEA }
+      }
+      nav.addEventListener('click', (e) => {
+        const b = e.target.closest('button')
+        if (!b || room !== 'home') return
+        wakeAudio()
+        world = +b.dataset.world
+        b.blur()
+        goTo(newGame)
+      })
+      const home = goHome
+      goHome = () => { home(); world = null }
+      setInterval(() => { nav.hidden = room !== 'home' || !!fade || upright }, 100)
+    }
+  </script>
+</body>
+</html>

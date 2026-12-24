@@ -28,18 +28,6 @@ The project is one object and the scripts in `scripts/`. `extensions/ext_browser
 
 `referencia/` is the JavaScript version the GameMaker project was ported from. It is no longer published: it stays as the source of the art sheet and as the reference the tests compare the GameMaker game against, because the proof that every course can be passed runs on its rules. `android/` is the old app that wrapped it, kept until GameMaker builds the Android package. The sprites of the 2024 GameMaker game are in `origem/sprites`.
 
-## The new powers (not in the published game yet)
-
-Open `referencia/poderes.html` to play them, or add `?poderes` to `referencia/index.html`. Without it the reference game plays exactly like the published one, so the comparison tools still hold. After 10 grapes the bubble is ready, as before; from 11 to 20 the bar fills a second time, and then the same button gives the power of the world:
-
-| World | Power | What it does |
-|---|---|---|
-| Desert | Pigeons | They carry Julia by the sweater over holes and cacti; pigeons that cross her path turn round and join (10 points and one more second each) |
-| Ocean | Skewer | She rides a swordfish; the first three fish it touches stay on its bill (10, 20 and 30 points) |
-| Forest | Vine | A vine grows in front of her and she runs along it; up and down choose where it grows |
-
-The rules are in `referencia/powers.js`, the drawing on screen in `referencia/powers-draw.js` and the art in `tools/poderes/`, which `tools/sprites.py` puts in the sheet.
-
 ## How the course is made
 
 `referencia/course.js` holds the rules (physics, course, collisions) and draws nothing. Each world is built in three steps:
@@ -56,8 +44,6 @@ The rules are in `referencia/powers.js`, the drawing on screen in `referencia/po
 |---|---|
 | `python3 tools/sprites.py` | Builds `referencia/sprites.png` from the GameMaker sprites and the new drawings. Run it after changing any art (needs Pillow) |
 | `python3 tools/skins.py` | Dresses Julia as things from the game (cactus, pigeon, anglerfish, ray, grapes, duck float) over the original drawings and writes one strip per movement to `origem/fatos/` (needs Pillow). They are not in the game yet |
-| `node tools/powers.js 100` | Proves that every new power ends somewhere safe, over many courses |
-| `node tools/power-film.js <folder> pidgeon\|skewer\|vine 5` | Saves a power being played, picture by picture (needs Playwright) |
 | `node tools/check.js 500 14` | Proves that 500 courses of 14 worlds can be passed, and looks for wrong pieces and floating or buried things |
 | `node tools/players.js 100` | Plays 100 games as a weak, a medium and a good player |
 | `node tools/same.js` | Confirms that the reference game in the browser gives the same result as the proof (needs Playwright) |

@@ -139,7 +139,6 @@ function newGame() {
   game = {
     course: new Course(seed), seed, j: newJulia(), scroll: 0, v: 0, steps: 0,
     grapes: 0, power: 0, safe: 0, leaving: false, cam: landTop(), camV: 0, off: offset(),
-    pw: null, bonus: 0, flock: [], falls: [], bursts: [], plus: [], mount: null, vine: null, wait: false, unseen: 0,
     bits: [], pops: [], splashes: [], bubbles: [], alerts: new Set(),
     run: 0, jumpFrame: 0, swim: 0, angle: 0, bubbleFrame: 0, fullFrame: 0,
     dead: 0, end: 0, shake: 0, freeze: 0, flash: 0, paused: false, resume: 0,
@@ -147,7 +146,7 @@ function newGame() {
   }
 }
 
-const points = () => Math.floor(game.scroll / 16) + game.grapes * 5 + game.bonus
+const points = () => Math.floor(game.scroll / 16) + game.grapes * 5
 const isOver = () => room === 'game' && game.dead > 0 && game.end >= 30
 const landTop = () => -(viewH - VIEW_H - below)
 // Chega a Julia mais para dentro, para o polegar esquerdo não a tapar
@@ -198,12 +197,9 @@ function stepGame() {
   g.jump = g.drop = false
   const bubbled = j.bubble > 0
   const before = j.state
-  const what = g.pw ? stepPower(course, j, g.scroll, g.v, input, g.pw) : stepJulia(course, j, g.scroll, g.v, input, g.off)
-  if (what === 'end') endPower()
-  stepPowerArt()
+  const what = stepJulia(course, j, g.scroll, g.v, input, g.off)
   if (bubbled && !j.bubble) { g.safe = 45; sounds.pop(); burst(g.scroll + j.x, j.y, 18, ['#ffffff', '#c7cfdd', '#94fdff'], 2, 0.02) }
   if (g.safe > 0) g.safe--
-  if (g.unseen > 0) g.unseen--
 
   const x = g.scroll + j.x
   if (what === 'jump') { sounds.jump(); g.jumpFrame = 0; dust(x, j.y + 17) }
@@ -239,14 +235,11 @@ function stepGame() {
   for (const t of touching(course, j, g.scroll)) {
     if (t.type === 'grape') takeGrape(t)
   }
-  for (const t of touching(course, j, g.scroll, g.pw ? 16 : j.bubble ? 9 : 0)) {
+  for (const t of touching(course, j, g.scroll, j.bubble ? 9 : 0)) {
     if (t.type === 'grape') continue
-    if (g.pw) powerTouch(t)
-    else if (j.bubble) smash(t)
+    if (j.bubble) smash(t)
     else if (!g.safe) { die(t.type === 'enemy' ? t.name : 'obstacle'); return }
   }
-  if (g.pw && g.pw.name === 'pidgeon') for (const e of pigeonsNear(course, j, g.scroll)) powerTouch(e)
-  if (g.pw && g.pw.name === 'skewer') for (const e of beakTouching(course, j, g.scroll)) powerTouch(e)
   if (j.dead) return die(j.dead)
 
   // Avisos de quem vem depressa
@@ -306,8 +299,7 @@ function takeGrape(t) {
   g.grapes++
   g.pops.push({ x: t.x, y: t.y, f: 0 })
   // Com a bolha à volta as uvas dão pontos, mas a barra só volta a encher depois
-  const most = powersOn ? GRAPES_TO_WORLD_POWER : GRAPES_TO_POWER
-  if (!g.j.bubble && !g.pw && g.power < most && ++g.power % GRAPES_TO_POWER === 0) { sounds.full(); vibrate(30) } else sounds.grape()
+  if (!g.j.bubble && g.power < GRAPES_TO_POWER && ++g.power === GRAPES_TO_POWER) { sounds.full(); vibrate(30) } else sounds.grape()
 }
 
 const SCRAPS = {
@@ -326,9 +318,8 @@ function smash(t) {
 
 function usePower() {
   const g = game
-  if (room !== 'game' || g.dead || g.paused || g.resume || !canBubble()) return
-  if (powerReady()) return useWorldPower()
-  g.power -= GRAPES_TO_POWER
+  if (room !== 'game' || g.dead || g.paused || g.resume || g.power < GRAPES_TO_POWER || g.j.bubble) return
+  g.power = 0
   g.j.bubble = BUBBLE_TIME
   g.bubbleFrame = 0
   sounds.bubble()
@@ -579,8 +570,7 @@ function things(course, left, cam, kind) {
 function julia(x, y) {
   const g = game
   const { j } = g
-  if (g.pw && g.pw.name === 'skewer') return drawRide(x, y)
-  if (g.safe && !g.unseen && !g.dead && frame % 8 < 4) return
+  if (g.safe && !g.dead && frame % 8 < 4) return
   ctx.save()
   ctx.translate(Math.round(x), Math.round(y))
   const wet = j.state === 'swim' || j.state === 'lift'
@@ -590,8 +580,7 @@ function julia(x, y) {
   } else if (wet) {
     if (Math.abs(g.angle) > 4) ctx.rotate(Math.round(g.angle / 5) * 5 * Math.PI / 180)
     draw('player_swim', g.swim % 10, -17, -14)
-  } else if (j.state === 'fly' && g.pw.t > ARRIVE) draw('player_fly', flyFrame(), -FLY.center[0], -FLY.center[1])
-  else if (j.state === 'run') draw('player_run', g.run % 8, -16, -16)
+  } else if (j.state === 'run') draw('player_run', g.run % 8, -16, -16)
   else draw('player_jump', g.jumpFrame, -16, -16)
   ctx.restore()
 }
@@ -670,13 +659,8 @@ function drawGame() {
   things(course, left, cam, 'enemy')
   const x = off + j.x
   const y = j.y - cam
-  drawVine(left, cam)
-  drawMountLeaving(left, cam)
-  drawBursts(x, y)
-  drawFlock(x, y, true)
   bubble(x, y, true)
   julia(x, y)
-  drawFlock(x, y, false)
   bubble(x, y, false)
   if (seaY > -20 && seaY < viewH + 20) {
     ctx.globalAlpha = 0.6
@@ -685,7 +669,6 @@ function drawGame() {
   }
   for (const s of g.splashes) draw('splash', s.f, s.x - left - 24, seaY - 45)
   for (const p of g.pops) draw('grapeDestroy', p.f, p.x - left - 24, p.y - cam - 24)
-  drawPowerExtras(left, cam, x, y)
   for (const b of g.bits) rect(b.x - left, b.y - cam, b.size, b.size, b.color)
   ctx.restore()
   if (g.flash) rect(0, 0, viewW, viewH, `rgba(255, 255, 255, ${g.flash / 12})`)
@@ -737,7 +720,7 @@ function hud() {
   const world = g.course.legs[g.world || 0].world
   draw('hud', THEME[world], x, y)
   const bubble = g.j.bubble
-  if (drawPowerBar(x, y)) { /* a segunda volta da barra */ } else if (bubble) draw('scoreboard_bar', Math.ceil(bubble / BUBBLE_TIME * 12), x, y)
+  if (bubble) draw('scoreboard_bar', Math.ceil(bubble / BUBBLE_TIME * 12), x, y)
   else if (g.power >= GRAPES_TO_POWER) draw('scoreboard_bar_full', (g.fullFrame += 0.12) % 13, x, y)
   else draw('scoreboard_bar', g.power / GRAPES_TO_POWER * 12, x, y)
   text(points(), x + 36, y + 12)
@@ -750,8 +733,7 @@ function hints() {
   const g = game
   if (touchMode || g.paused || g.resume) return
   const y = viewH - 16
-  if (g.power >= GRAPES_TO_POWER && !g.j.bubble && save.runs < 6) return text('E  ' + (POWER_LABEL[powerReady()] || 'Bolha'), 90 + safeL, 34, 'gold')
-  if (g.pw && g.pw.t < 200 && save.runs < 6) return text('Espaço  Subir     Seta para baixo  Descer', viewW / 2, y, 'white', 0.5)
+  if (g.power >= GRAPES_TO_POWER && !g.j.bubble && save.runs < 6) return text('E  Bolha', 90 + safeL, 34, 'gold')
   if (save.runs > 2) return
   if (g.world === 0 && g.steps < 260) text('Espaço  Saltar     Seta para baixo  Descer', viewW / 2, y, 'white', 0.5)
   if (g.world === 1 && g.banner) text('Espaço  Subir     Seta para baixo  Descer', viewW / 2, y, 'white', 0.5)
@@ -765,7 +747,7 @@ const TOUCH = {
   bubble: { at: () => [viewW - safeR - 64, viewH - 124] },
 }
 
-const canBubble = () => game.power >= GRAPES_TO_POWER && !game.j.bubble && !game.pw
+const canBubble = () => game.power >= GRAPES_TO_POWER && !game.j.bubble
 
 function drawTouch() {
   if (game.dead) return
@@ -773,7 +755,7 @@ function drawTouch() {
   draw('touch_up', held_('up') ? 1 : 0, ...TOUCH.up.at())
   if (canBubble()) {
     const [x, y] = TOUCH.bubble.at()
-    draw('touch_' + (powerReady() || 'bubble'), held_('bubble') ? 1 : 0, x, y)
+    draw('touch_bubble', held_('bubble') ? 1 : 0, x, y)
   }
 }
 

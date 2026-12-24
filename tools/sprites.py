@@ -13,7 +13,6 @@ from gm import ROOT, frames
 from ground import pieces
 from interface import interface, ocean_obstacle
 from letters import CHARS, fonts
-from poderes import desenhos
 from scenery import scenery
 
 WEB = os.path.join(ROOT, 'referencia')
@@ -41,7 +40,6 @@ def main():
     sprites.update({k: [v] for k, v in scenery().items()})
     sprites.update(pieces())
     sprites.update(interface())
-    sprites.update(desenhos())
     letters, widths = fonts()
     sprites.update(letters)
 

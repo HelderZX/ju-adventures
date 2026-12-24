@@ -43,6 +43,7 @@ The project is one object and the scripts in `scripts/`. `extensions/ext_browser
 | Command | What it does |
 |---|---|
 | `python3 tools/sprites.py` | Builds `referencia/sprites.png` from the GameMaker sprites and the new drawings. Run it after changing any art (needs Pillow) |
+| `python3 tools/skins.py` | Dresses Julia in eight outfits over the original drawings and writes one strip per movement to `origem/fatos/` (needs Pillow). They are not in the game yet |
 | `node tools/check.js 500 14` | Proves that 500 courses of 14 worlds can be passed, and looks for wrong pieces and floating or buried things |
 | `node tools/players.js 100` | Plays 100 games as a weak, a medium and a good player |
 | `node tools/same.js` | Confirms that the reference game in the browser gives the same result as the proof (needs Playwright) |

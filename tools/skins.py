@@ -4,7 +4,7 @@
 
 Escreve origem/fatos/<fato>_<movimento>.png: uma tira por movimento, com os quadros na mesma ordem do original.
 Cada quadro tem a margem PAD à volta do desenho original, para caberem chapéus e capas; a origem do sprite
-passa a ser a original mais PAD. O tom de pele nunca muda; só a máscara de mergulho e a mascarilha tapam a cara.
+passa a ser a original mais PAD. A cara e o tom de pele nunca mudam.
 """
 import math
 import os
@@ -116,48 +116,9 @@ class Frame:
 
 # ---------- Peças ----------
 
-SAFARI = ['......kkkkkkk......',
-          '....kkLLLBBBSkk....',
-          '....kLLBBBBBBSk....',
-          '....kLBBBBBBBSk....',
-          '....kRRRRRRRRRk....',
-          '.kkkkrrrrrrrrrkkkk.',
-          'kLLLLBBBBBBBBBBSSSk',
-          '.kkkkkkkkkkkkkkkkk.']
-
-PIRATE = ['.......kkkkkk......',
-          '..kk..kBBBBBBk..kk.',
-          '.kGBkkBBWWWWBBkkBGk',
-          '.kGBBBBBWkWkBBBBBGk',
-          '..kGBBBBWWWWBBBBGk.',
-          '...kGGBBBWWBBBGGk..',
-          '....kkGGGGGGGGkk...',
-          '......kkkkkkkk.....']
-
-WITCH = ['...kkk.............',
-         '..kLBBkk...........',
-         '..kkkBBBk..........',
-         '.....kLBBk.........',
-         '.....kLBBBk........',
-         '....kLBBYBBk.......',
-         '....kLBYYYBBk......',
-         '...kLBBBYBBBSk.....',
-         '...kGGGGGGGGGk.....',
-         '.kkkggggggggggkkk..',
-         'kLLLBBBBBBBBBBBSSk.',
-         '.kkkkkkkkkkkkkkkk..']
-
-BOLT = ['.YY', 'YY.', '.YY', '.Y.']
-
-
-def hat(f, rows, colors, drop=0, dx=0):
-    """Assenta um chapéu com a aba logo acima dos olhos."""
-    f.stamp(rows, (f.l + f.r) // 2 - 9 + dx, f.t + 2 - len(rows) + drop, {'k': INK, **colors})
-
-
-def around_face(f):
-    """O cabelo sem os olhos nem o contorno do corpo."""
-    inside = lambda p: f.l <= p[0] <= f.r and f.t <= p[1] <= f.b
+def around_face(f, gap=0):
+    """O cabelo sem os olhos nem o contorno do corpo; gap deixa uma franja à volta da cara."""
+    inside = lambda p: f.l - gap <= p[0] <= f.r + gap and f.t - gap <= p[1] <= f.b
     limit = f.b + (3 if f.swim else 6)
     return {p: s for p, s in f.hair.items() if not inside(p) and p not in f.edge and p[1] <= limit and (f.swim or f.l - 5 <= p[0] <= f.r + 4)}
 
@@ -167,175 +128,186 @@ def middle(part):
     return round(sum(xs) / len(xs)), round(sum(ys) / len(ys))
 
 
-# Fatos inteiros: as pernas e as mangas levam a cor do tecido
-def suit(f, ramp):
-    f.paint(f.top, ramp)
-    f.paint(f.shorts, ramp[1:])
-    f.paint(f.legs, ramp[:4])
+def grow(points, n):
+    out = set(points)
+    for _ in range(n):
+        out |= {q for x, y in out for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))}
+    return out
 
 
-def exploradora(f):
-    f.paint(f.top, ['#8f563b', '#bf8a54', '#d9b172', '#e8c98c', '#f6e2ae'])
-    f.paint(f.shorts, ['#1e4a3c', '#33663f', '#4a8048'])
-    f.paint(f.shoes, ['#4a2f1f', '#6b442b', '#6b442b', '#8a5a38', '#8a5a38'])
-    # Lenço ao pescoço
-    for i in range(5):
-        f.put(f.l + 1 + i, f.b + 1, '#ea323c')
-    f.put(f.l + 2, f.b + 2, '#c42430'), f.put(f.l + 3, f.b + 2, '#c42430')
-    hat(f, SAFARI, {'L': '#f6e2ae', 'B': '#e0be82', 'S': '#bf8a54', 'R': '#ea323c', 'r': '#891e2b'})
+def outline(f, points):
+    for x, y in points:
+        for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if q not in points:
+                f.put(*q, INK)
 
 
-def mergulhadora(f):
-    suit(f, ['#0c2e44', '#134c5c', '#1b6a7a', '#1b6a7a', '#2a8c99'])
-    # Faixa laranja a meio do fato
-    cx, cy = middle(f.top)
-    for p in f.top:
-        if (p[0] in (cx, cx + 1)) if f.swim else (p[1] == cy):
-            f.put(*p, '#ffa214')
-    f.paint(f.shoes, ['#ed7614', '#ffa214', '#ffc825', '#ffc825', '#ffeb57'])
-    # Máscara e tubo
-    y = f.t + 2
-    for x in range(f.l - 5, f.l):
-        if (x, y + 1) in f.solid:
-            f.put(x, y + 1, '#ed7614')
-    for x in range(f.l, f.r + 2):
-        for j in range(5):
-            border = x in (f.l, f.r + 1) or j in (0, 4)
-            if border:
-                f.put(x, y - 1 + j, '#ffa214' if j < 4 else '#ed7614')
-            elif (x + j) % 6 == 1:
-                f.put(x, y - 1 + j, '#d5fdff')
-            elif rgb(INK) != f.px[x, y - 1 + j][:3]:
-                f.put(x, y - 1 + j, '#6fe3f2')
-    x = f.l - 4
-    for j in range(-9, 5):
-        f.put(x - 1, y + j, INK), f.put(x + 2, y + j, INK)
-        f.put(x, y + j, '#ffeb57' if j < -5 else '#ffa214'), f.put(x + 1, y + j, '#ffc825' if j < -5 else '#ed7614')
-    f.put(x, y - 10, INK), f.put(x + 1, y - 10, INK)
-    f.put(x, y + 5, INK), f.put(x + 1, y + 5, INK)
+# ---------- Fatos: a Julia mascarada do que encontra pelo caminho ----------
+
+def cacto(f):
+    green = ['#1e6f50', '#29834d', '#33984b', '#47af4d', '#5ac54f']
+    hood = around_face(f)
+    for part in (f.top, f.shorts, f.legs, hood):
+        f.paint(part, green)
+        # As nervuras e os picos do cacto do deserto
+        for (x, y) in part:
+            along, across = (x, y) if f.swim and part is not hood else (y, x - f.l)
+            if across % 4 == 1:
+                f.put(x, y, '#1e6f50')
+            elif across % 4 == 3 and along % 4 == across // 4 % 2 * 2:
+                f.put(x, y, '#d9f2a0')
+    f.paint(f.shoes, ['#c8743c', '#e9914c', '#e9914c', '#edab50', '#fac67d'])
+    # Um braço de cacto a sair do capuz e a flor
+    x, y = (f.l - 9, f.t - 2)
+    f.stamp(['.kkk..', 'kLGk..', 'kGGk..', 'kGGGkk', '.kGGGD', '..kkkk'], x, y - 1, {'k': INK, 'G': '#33984b', 'L': '#5ac54f', 'D': '#29834d'})
+    f.stamp(['.kkk.', 'kPWPk', 'kWYWk', 'kPWPk', '.kkk.'], f.l + 1, f.crown - 3, {'k': INK, 'P': '#e0407b', 'W': '#ff8fb8', 'Y': '#ffeb57'})
 
 
-def capuchinho(f):
-    f.paint(f.top, ['#92a1b9', '#c7cfdd', '#ffffff', '#ffffff', '#ffffff'])
-    f.paint(f.shorts, ['#571c27', '#891e2b', '#c42430'])
-    f.paint(f.shoes, ['#272727', '#5d2c28', '#5d2c28', '#8a4836', '#8a4836'])
-    near = lambda p: any((p[0] + i, p[1] + j) in f.face for i in (-1, 0, 1) for j in (-1, 0, 1))
-    hood = {p: s for p, s in around_face(f).items() if not near(p)}
-    f.paint(hood, ['#891e2b', '#c42430', '#ea323c', '#ff5a5a'])
-    # Fivela do capuz
-    f.put(f.l + 3, f.b + 1, '#ffeb57'), f.put(f.l + 4, f.b + 1, '#ffa214')
-    # O bico do capuz
-    x, y = f.l - 2, f.crown
-    f.stamp(['kkk..', 'kRRkk', '.kRRR'] if not f.swim else ['.kk.', 'kRRk', 'kRRk'], x, y - 2, {'k': INK, 'R': '#ea323c'})
-
-
-def astronauta(f):
-    suit(f, ['#92a1b9', '#b4bfd2', '#dfe6f0', '#f4f7fb', '#ffffff'])
-    f.paint({p: s for p, s in f.arms.items()}, ['#92a1b9', '#b4bfd2', '#dfe6f0', '#ffffff'])
-    f.paint(f.shoes, ['#ed7614', '#ffa214', '#ed7614', '#ffa214', '#ffa214'])
-    f.paint(f.shorts, ['#ed7614', '#ffa214', '#ffa214'])
-    cx, cy = middle(f.top)
-    f.stamp(['ab', 'cd'], cx, cy, {'a': '#ea323c', 'b': '#0098dc', 'c': '#ffc825', 'd': '#33984b'})
-    # Capacete: o cabelo que ficava de fora apanha-se lá dentro
-    ox, oy, r = (f.l + f.r) / 2 - .5, (f.t + f.b) / 2 - .5, 9.6
-    for p in list(f.hair):
-        if (p[0] - ox) ** 2 + (p[1] - oy) ** 2 > r * r and p not in f.top and (p[0] < f.l - 5 or p[0] > f.r + 3 or p[1] < f.b):
-            f.px[p] = (0, 0, 0, 0)
-    for y in range(int(oy - 13), int(oy + 14)):
-        for x in range(int(ox - 13), int(ox + 14)):
-            d = ((x - ox) ** 2 + (y - oy) ** 2) ** .5
-            if d <= r:
-                if f.px[x, y][3] == 0:
-                    f.put(x, y, '#7fd3ee', 150)
-            elif d <= r + 1:
-                f.put(x, y, '#ffffff' if x + y < ox + oy else '#c7cfdd')
-            elif d <= r + 2:
-                f.put(x, y, INK)
-    for q in ((-6, -5), (-5, -6), (-6, -4), (-4, -7), (-7, -3)):
-        f.put(round(ox + q[0]), round(oy + q[1]), '#ffffff')
-
-
-def pirata(f):
-    # Riscas ao longo do corpo: deitadas a correr, em pé a nadar
-    for p, s in f.top.items():
-        red = (p[0] if f.swim else p[1]) // 2 % 2
-        f.put(*p, (['#571c27', '#891e2b', '#c42430', '#ea323c', '#ea323c'] if red else ['#92a1b9', '#c7cfdd', '#ffffff', '#ffffff', '#ffffff'])[s])
-    f.paint(f.shorts, ['#1a1932', '#2a2f4e', '#424c6e'])
-    f.paint(f.shoes, ['#3a2218', '#5d2c28', '#5d2c28', '#8a4836', '#8a4836'])
-    hat(f, PIRATE, {'B': '#2a2f4e', 'G': '#ffc825', 'W': '#ffffff'})
-
-
-def feiticeira(f):
-    f.paint(f.top, ['#1a1932', '#2a2f4e', '#3b3f77', '#4b52a0', '#6b74cf'])
-    f.paint(f.shorts, ['#1a1932', '#2a2f4e', '#3b3f77'])
-    for p, s in f.legs.items():
-        f.put(*p, ('#ffa214' if s > 1 else '#ed7614') if (p[0] if f.swim else p[1]) % 2 else '#1a1932')
-    f.paint(f.shoes, ['#131313', '#272727', '#272727', '#3d3d3d', '#3d3d3d'])
-    cx, cy = middle(f.top)
-    f.put(cx, cy, '#ffeb57'), f.put(cx + 1, cy + 1, '#ffc825')
-    hat(f, WITCH, {'L': '#6b74cf', 'B': '#3b3f77', 'S': '#2a2f4e', 'Y': '#ffeb57', 'G': '#ffc825', 'g': '#ed7614'})
-
-
-def minhota(f):
-    f.paint(f.top, ['#92a1b9', '#c7cfdd', '#ffffff', '#ffffff', '#ffffff'])
-    # Colete preto e vermelho, com o ouro ao peito
-    cx, cy = middle(f.top)
-    for p in f.top:
-        if abs(p[0] - cx) <= (3 if f.swim else 2) and p[1] > f.b + 1:
-            f.put(*p, '#272727' if (p[0] + p[1]) % 3 else '#c42430')
-    for i, j in ((1, 1), (2, 2), (3, 2), (4, 2), (5, 1), (3, 3), (3, 4)):
-        f.put(f.l + i, f.b + j, '#ffc825' if j < 4 else '#ffeb57')
-    # Saia de riscas: um pouco mais comprida do que os calções
-    skirt = dict(f.shorts)
-    for (x, y) in f.shorts:
-        for q in (((x - 1, y), (x - 2, y)) if f.swim else ((x, y + 1), (x, y + 2))):
-            if q in f.legs:
-                skirt[q] = 1
-    for p, s in skirt.items():
-        k = (p[1] if f.swim else p[0]) % 4
-        f.put(*p, '#ffc825' if k == 0 else '#33984b' if k == 2 else ('#c42430' if s else '#891e2b'))
-    f.paint(f.shoes, ['#131313', '#3d3d3d', '#272727', '#3d3d3d', '#3d3d3d'])
-    # Lenço de flores
-    scarf = {p: s for p, s in around_face(f).items() if p[1] <= f.t + 1 + max(0, f.l - 1 - p[0]) // 2}
-    f.paint(scarf, ['#891e2b', '#c42430', '#c42430', '#ea323c'])
-    for p in scarf:
-        i, j = p[0] - f.l, p[1] - f.t
-        if (i * 2 + j * 3) % 11 == 0:
-            f.put(*p, '#ffeb57')
-        elif (i * 2 + j * 3) % 11 == 2:
-            f.put(*p, '#5ac54f')
-
-
-def heroina(f):
-    f.paint(f.top, ['#0c2e6e', '#0f4aa0', '#1a63cc', '#2f7ee6', '#58a0ff'])
-    f.paint(f.legs, ['#0c2e6e', '#0f4aa0', '#1a63cc', '#1a63cc'])
-    f.paint(f.shorts, ['#ed7614', '#ffa214', '#ffc825'])
-    f.paint(f.shoes, ['#ed7614', '#ffa214', '#ffa214', '#ffc825', '#ffc825'])
-    cx, cy = middle(f.top)
-    f.stamp(BOLT, cx - 1, cy - 2, {'Y': '#ffeb57'})
-    # Mascarilha
-    for x in range(f.l, f.r + 1):
-        for y in (f.t + 1, f.t + 2, f.t + 3, f.t + 4):
-            if (x, y) in f.face and not (y == f.t + 4 and x in (f.l + 2, f.l + 3)):
-                f.put(x, y, '#ffc825' if y < f.t + 4 else '#ffa214')
-    # Capa ao vento, a ondular de quadro para quadro
+def pombo(f):
+    grey = ['#3d3d3d', '#4d4d4d', '#5d5d5d', '#707070', '#858585']
+    # Asas por trás, a bater
+    up = math.sin(f.n * math.tau / (10 if f.swim else 8))
+    x0, y0 = middle(f.top)
     shape = {}
-    if f.swim:
-        x0, y0, size = f.l - 4, f.b + 1, 19
-        for i in range(size):
-            wave = math.sin(i / 3.2 - f.n * math.tau / 10) * i / 9
-            for j in range(4 + i // 5):
-                shape[(x0 - i, round(y0 - 3 - i / 5 + wave) + j)] = '#ffa214' if j > 2 + i // 7 or (i + f.n) % 7 == 0 else '#ffc825'
-    else:
-        x0, y0 = f.l - 1, f.b + 2
-        for i in range(15):
-            wave = math.sin(i / 2.6 - f.n * math.tau / 8) * i / 8
-            for j in range(6 + i // 2):
-                shape[(x0 - i, round(y0 + i / 4 + wave) + j)] = '#ed7614' if (i + f.n) % 6 == 0 else '#ffa214' if j > 3 + i // 3 else '#ffc825'
+    for i in range(18):
+        rise = round(up * i * .5)
+        tall = (9, 9, 9, 9, 9, 9, 9, 9, 8, 8, 8, 7, 7, 6, 5, 5, 4, 2)[i]
+        for j in range(tall):
+            # As duas barras escuras que os pombos têm na asa
+            bar = i in (8, 9, 12) and j > 1
+            shape[(x0 - 1 - i, y0 - 4 - rise + j)] = '#b4b4b4' if j == 0 else '#3d3d3d' if bar else '#707070' if j >= tall - 2 else '#858585'
     f.behind(shape)
+    f.paint(f.top, grey)
+    f.paint(f.shorts, grey)
+    f.paint(f.legs, ['#c64524', '#c64524', '#ed7614', '#ffa214'])
+    f.paint(f.shoes, ['#c64524', '#ed7614', '#c64524', '#ed7614', '#ed7614'])
+    f.paint(around_face(f), ['#4d4d4d', '#5d5d5d', '#707070', '#858585'])
+    # A gola furta-cores
+    for i in range(-3, 10):
+        for j, c in ((1, '#1e6f50'), (2, '#33984b' if i % 2 else '#7a09b3'), (3, '#8627e6')):
+            p = (f.l + i, f.b + j)
+            if p in f.solid and p not in f.edge:
+                f.put(*p, c)
+    # Os olhos e o bico do pombo, na testa
+    f.stamp(['.kkkk...', 'kWWkk...', 'kWkkBBkk', 'kWWkBBBBk', '.kkkkkkk.'], f.l + 1, f.t - 6, {'k': INK, 'W': '#ffffff', 'B': '#c7cfdd'})
 
 
-SKINS = [exploradora, mergulhadora, capuchinho, astronauta, pirata, feiticeira, minhota, heroina]
+def lanterna(f):
+    pink = ['#622461', '#93388f', '#bc3ccd', '#db3ffd', '#e661fa']
+    f.paint(f.top, pink)
+    for p in f.top:
+        if (p[0] if f.swim else p[1]) % 4 == 0:
+            f.put(*p, '#93388f')
+    f.paint(f.shorts, pink[:3])
+    f.paint(f.legs, ['#3b1443', '#622461', '#622461', '#93388f'])
+    f.paint(f.shoes, pink)
+    f.paint(around_face(f), pink[1:])
+    # A cara da Julia espreita pela boca do peixe
+    for x in range(f.l - 1, f.r + 2):
+        f.put(x, f.t - 1, '#ffffff' if x % 2 else '#3b1443')
+        f.put(x, f.b + 1, '#ffffff' if x % 2 else '#3b1443')
+        if x % 4 == 1:
+            f.put(x, f.t, '#c7cfdd')
+    f.stamp(['.kkkk.', 'kWWWWk', 'kWWkkk', 'kWWkkk', '.kkkk.'], f.l + 1, f.t - 6, {'k': INK, 'W': '#c7cfdd'})
+    # A lanterna
+    rod = [(f.l - 1, f.crown), (f.l - 2, f.crown - 1), (f.l - 2, f.crown - 2), (f.l - 1, f.crown - 3), (f.l, f.crown - 4), (f.l + 1, f.crown - 5)]
+    rod += [(f.l + i, f.crown - 6) for i in range(2, 9)] + [(f.l + 9, f.crown - 5), (f.l + 10, f.crown - 4)]
+    outline(f, set(rod))
+    for p in rod:
+        f.put(*p, '#e661fa')
+    x, y = f.l + 9, f.crown - 3
+    for i in range(-2, 5):
+        for j in range(-2, 5):
+            d = (i - 1) ** 2 + (j - 1) ** 2
+            if d <= 10 and 0 <= y + j and f.px[x + i, y + j][3] == 0:
+                f.put(x + i, y + j, '#ffeb57', 90)
+    f.stamp(['.kkk.', 'kWYYk', 'kYYOk', '.kkk.'], x - 1, y - 1, {'k': INK, 'W': '#ffffff', 'Y': '#ffeb57', 'O': '#ffc825'})
+
+
+def raia(f):
+    # A raia inteira às costas: a capa é ela, a cauda vai atrás
+    shape = {}
+    phase = f.n * math.tau / (10 if f.swim else 8)
+    x0, y0 = (f.l - 3, f.b + 1) if f.swim else (f.l + 1, f.b + 2)
+    for i in range(24):
+        wave = math.sin(i / 3 - phase) * i / 10
+        cy = y0 + (-i * .12 if f.swim else i * .45) + wave
+        half = min(i + 3, 7) if i < 8 else 7 - (i - 8) * 1.1 if i < 14 else 0
+        for j in range(round(cy - half), round(cy + half) + 1):
+            far = abs(j - cy) >= half - 1
+            spot = (i * 5 + j * 3) % 13 < 2
+            shape[(x0 - i, j)] = '#e69c69' if far else '#743a2f' if spot else '#bf6f4a' if j < cy else '#a45b3f'
+    f.behind({p: c for p, c in shape.items() if 0 < p[0]})
+    f.paint(around_face(f, 1), ['#743a2f', '#a45b3f', '#bf6f4a', '#e69c69'])
+    f.paint(f.top, ['#f0c9a0', '#f9e6cf', '#fff6e6', '#fff6e6', '#ffffff'])
+    f.paint(f.shorts, ['#5d2c28', '#743a2f', '#8a4836'])
+    f.paint(f.shoes, ['#5d2c28', '#743a2f', '#743a2f', '#a45b3f', '#a45b3f'])
+    # Os olhos da raia em cima do capuz
+    for i in (-2, 6):
+        f.stamp(['.kk.', 'kBBk', 'kWDk', 'kBBk'], f.l + i, f.crown - 1, {'k': INK, 'B': '#bf6f4a', 'W': '#ffffff', 'D': INK})
+
+
+def uvas(f):
+    body = grow({p for p in (*f.top, *f.shorts)}, 2)
+    keep = set(f.face) | set(f.shoes) | {p for p in f.hair if p[1] <= f.b + 1}
+    # Deixa ver as pernas e as mãos
+    body = {p for p in body - keep if p[1] > f.b and (p not in f.legs or p in grow(f.shorts, 1))}
+    hands = {p for p in f.arms if any(q not in f.top for q in grow([p], 1))}
+    outline(f, body - hands)
+    bag = {'h': '#f389f5', 'l': '#db3ffd', 'b': '#b63cc4', 'd': '#782d76', 'k': '#4f1c52'}
+    ball = ['khlk', 'klbd', 'kbdd', 'kkkk']
+    for x, y in body - hands:
+        row = (y - f.b) // 3
+        f.put(x, y, bag[ball[(y - f.b) % 3][(x - f.l + row % 2 * 2) % 4]])
+    for p in hands:
+        f.put(*p, '#d3865a')
+    f.paint(f.shoes, ['#1e6f50', '#33984b', '#1e6f50', '#33984b', '#5ac54f'])
+    # O pé do cacho e as folhas
+    f.stamp(['.......kk......', '......kBBk.....', '.kkk..kBk..kkk.', 'kLLLkkkBkkkLLGk', 'kLGGLLkBkLLGGGk', '.kGGDGGGGGGDGk.', '..kGkkGGGkkGk..', '...k..kGk..k...', '.......k.......'],
+            (f.l + f.r) // 2 - 7, f.t - 8, {'k': INK, 'B': '#8a4836', 'L': '#5ac54f', 'G': '#46ae4d', 'D': '#1e6f50'})
+
+
+def boia(f):
+    # A boia é o pato do Flappy Duck
+    duck = ['.....kkkkk....', '....kLLYYYk...', '...kLLYYYYYk..', '...kLYYYWkYk..', '...kYYYYkkYk..', '...kYYYYYYOkkk', '...kYYYYYOoook', '...kOYYYYOrrk.', '....kYYYYkkk..', '....kYYYYk....', '....kYYYYk....']
+    colors = {'k': INK, 'L': '#fbf1a5', 'Y': '#ffda3f', 'O': '#ffa214', 'o': '#ed7614', 'r': '#c64524', 'W': '#ffffff'}
+    f.paint(f.top, ['#0069aa', '#0098dc', '#ffffff', '#ffffff', '#ffffff'])
+    for p in f.top:
+        if (p[0] if f.swim else p[1]) % 3 == 0:
+            f.put(*p, '#0098dc')
+    f.paint(f.shorts, ['#891e2b', '#c42430', '#ea323c'])
+    f.paint(f.shoes, ['#ed7614', '#ffa214', '#ffa214', '#ffc825', '#ffc825'])
+    cx, cy = middle(f.top) if f.swim else middle(f.shorts)
+    cy += 4 if f.swim else -2
+    wide, high = (15, 4.5) if f.swim else (12.5, 5)
+    ring = {}
+    for y in range(cy - 7, cy + 8):
+        for x in range(cx - 17, cx + 18):
+            d = ((x + .5 - cx) / wide) ** 2 + ((y + .5 - cy) / high) ** 2
+            hole = ((x + .5 - cx) / (wide - 5)) ** 2 + ((y + 1.5 - cy) / (high - 3)) ** 2
+            if d <= 1 and hole > 1:
+                ring[x, y] = '#fbf1a5' if d > .55 and y < cy - 1 and x < cx else '#ffa214' if y > cy + 2 or d > .85 and y > cy else '#ffeb57' if y == cy + 1 and x < cx else '#ffda3f'
+    back = {p: c for p, c in ring.items() if p[1] < cy}
+    front = {p: c for p, c in ring.items() if p[1] >= cy}
+    f.behind(back)
+    hands = {p: f.px[p] for p in f.arms} if f.swim else {}
+    for x, y in front:
+        for q in ((x + 1, y), (x - 1, y), (x, y + 1)):
+            if q not in ring:
+                f.put(*q, INK)
+        if (x, y - 1) not in ring:
+            f.put(x, y - 1, INK)
+    for p, c in front.items():
+        f.put(*p, c)
+    # A cauda e a cabeça
+    x = cx - round(wide) - 2
+    f.stamp(['kk...', 'kYkk.', 'kYYYk', '.kYYY', '..kYY'], x, cy - 4, colors)
+    f.stamp(duck, cx + round(wide) - 8, cy - 9, colors)
+    for p, c in hands.items():
+        f.px[p] = c
+
+
+SKINS = [cacto, pombo, lanterna, raia, uvas, boia]
 
 
 def dressed(skin, move):

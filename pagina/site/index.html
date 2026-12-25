@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Julia's Adventures</title>
+<meta name="description" content="Corre, salta e nada com a Julia pelo deserto, pelo oceano e pela floresta.">
+<meta name="theme-color" content="#1f2f55">
+<meta property="og:type" content="website"><meta property="og:url" content="https://ju-adventures.helderzx.com/"><meta property="og:title" content="Julia's Adventures"><meta property="og:description" content="Corre, salta e nada com a Julia pelo deserto, pelo oceano e pela floresta."><meta property="og:image" content="https://ju-adventures.helderzx.com/partilha.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="a/icone.png">
+<style>
+@font-face{font-family:Fredoka;src:url(letras/fredoka.woff2) format('woff2');font-weight:300 700;font-display:swap}
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#4c2625;color:#fff;font:400 19px/1.45 Fredoka,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,2.7vw,40px)}h2{font-size:clamp(34px,4vw,54px)}h3{font-size:clamp(21px,1.8vw,26px)}
+p{margin:0;text-wrap:pretty}a{color:inherit;text-underline-offset:4px}
+img{max-width:100%;height:auto;image-rendering:pixelated}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+section{position:relative;isolation:isolate;overflow:hidden;padding:clamp(56px,10vh,110px) max(5vw,16px) 0;display:grid;justify-items:center;align-content:start}
+section>*{width:100%;max-width:1240px}
+.cena{position:absolute;left:0;top:0;max-width:none;z-index:-1;image-rendering:pixelated;pointer-events:none}
+.tabua{border:24px solid transparent;border-image:url(a/tabua.png) 24 fill/24px;padding:2px 10px 6px;display:grid;gap:14px;justify-items:start;text-shadow:0 2px 0 #391f21}
+
+#topo{min-height:max(100vh,680px);min-height:max(100svh,680px);grid-template-columns:minmax(0,430px) minmax(0,820px);justify-content:center;align-content:center;align-items:center;gap:clamp(24px,3.5vw,60px);padding-block:32px 150px}
+.lead{display:grid;gap:20px;justify-items:center}
+.lead .logo{width:min(400px,80vw)}
+.lead .tabua{width:100%}
+.tele{position:relative;background:#101015;padding:clamp(7px,.9vw,12px);border-radius:clamp(22px,3.8vw,50px);box-shadow:inset 0 0 0 2px #55555f,0 0 0 4px #2a1719,0 22px 36px #1f111366;width:100%}
+.tele>canvas,.tele iframe{display:block;width:100%;aspect-ratio:500/232;border:0;border-radius:clamp(16px,3.1vw,40px);background:#1f2f55}
+.jogar{position:absolute;inset:0;width:100%;border:0;background:none;color:#fff;font:600 clamp(20px,2vw,27px)/1 Fredoka,sans-serif;cursor:pointer;display:grid;place-items:center;border-radius:inherit}
+.jogar span{border:18px solid transparent;border-image:url(a/tabua.png) 24 fill/18px;padding:0 22px 3px;text-shadow:0 2px 0 #391f21}
+.jogar:hover span{filter:brightness(1.15)}.jogar:active span{translate:0 2px}
+
+.botao{display:inline-flex;align-items:center;min-height:56px;padding:4px 30px 9px;border-radius:14px;background:#93388f;box-shadow:inset 0 -5px 0 #622461,0 0 0 3px #391f21;font-weight:600;font-size:22px;text-decoration:none}
+.botao:hover{background:#a744a3}.botao:active{box-shadow:inset 0 2px 0 #622461,0 0 0 3px #391f21;padding-block:7px 6px}
+
+#mar{color:#04264a;padding-bottom:490px}
+#mar h2{text-align:center}
+.peixes{list-style:none;margin:clamp(28px,5vh,56px) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 20px;text-align:center}
+.peixes canvas{width:min(100%,252px);aspect-ratio:84/56;image-rendering:pixelated}
+.peixes p{font-weight:500}
+
+#floresta{padding-bottom:max(300px,40vh);padding-top:clamp(110px,17vh,170px)}
+#floresta .tabua{width:max-content;max-width:min(700px,100%);gap:10px}
+
+#fim{padding-bottom:318px}
+.fim{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center;max-width:760px}
+.fim h2{font-size:clamp(28px,3vw,40px)}
+.qr{color:#391f21;font-weight:500;width:150px;text-align:center;font-size:16px;line-height:1.3}.qr img{display:block;margin-bottom:8px;width:150px}
+nav{position:absolute;bottom:18px;left:0;max-width:none;display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px;text-shadow:0 2px 0 #391f21}nav a{padding:10px 0}
+
+@media(max-width:900px){
+ #topo{grid-template-columns:minmax(0,560px);gap:22px;padding-block:20px 160px;align-content:start;min-height:100vh;min-height:100svh}
+ .lead{gap:12px}.lead .logo{width:min(290px,70vw)}
+ .peixes{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:699px){
+ body{font-size:17px}
+ .tabua{border-width:18px;border-image-width:18px;padding:0 6px 4px}
+ .lead .botao{width:100%;justify-content:center}
+ .peixes canvas{width:168px}
+ #mar{padding-bottom:325px}#floresta{padding-bottom:240px}#fim{padding-bottom:230px}
+ nav{font-size:16px;gap:0 16px}
+ .fim{grid-template-columns:minmax(0,1fr)}.qr{display:none}
+}
+</style></head><body>
+<main>
+<section id="topo">
+ <canvas class="cena" data-mundo="praia" aria-hidden="true"></canvas>
+ <div class="lead">
+  <img class="logo" src="a/logo.png" width="918" height="456" alt="Julia's Adventures">
+  <div class="tabua">
+   <h1>Corre com a Julia até onde conseguires.</h1>
+   <a class="botao" href="jogo/">Jogar</a>
+   <p>Em breve na App Store e no Google Play.</p>
+  </div>
+ </div>
+ <div class="tele"><canvas id="filme" width="1500" height="696" aria-hidden="true"></canvas><button type="button" class="jogar"><span>Experimentar aqui</span></button></div>
+</section>
+<section id="mar">
+ <canvas class="cena" data-mundo="ocean" aria-hidden="true"></canvas>
+ <h2>No mar, foge dos peixes</h2>
+ <ul class="peixes"></ul>
+</section>
+<section id="floresta">
+ <canvas class="cena" data-mundo="florest" aria-hidden="true"></canvas>
+ <div><div class="tabua"><h2>Dez uvas dão uma bolha</h2><p>Durante oito segundos podes bater em tudo sem perder.</p></div></div>
+</section>
+<section id="fim">
+ <canvas class="cena" data-mundo="desert" aria-hidden="true"></canvas>
+ <div class="fim">
+  <div class="tabua"><h2>Em breve na App Store e no Google Play</h2><p>Até lá, joga no browser.</p><a class="botao" href="jogo/">Jogar</a></div>
+  <div class="qr"><img src="a/qr.svg" alt="Código QR para ju-adventures.helderzx.com">Abrir no telemóvel</div>
+ </div>
+ <nav><a href="jogo/">Jogar no browser</a><a href="privacidade.html">Privacidade</a><a href="https://helderzx.com">helderzx.com</a></nav>
+</section>
+</main>
+<script src="sprites.js"></script>
+<script src="percurso.js"></script>
+<script src="pagina.js"></script>
+</body></html>

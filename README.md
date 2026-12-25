@@ -21,7 +21,7 @@ The game is one GameMaker project (`Ju 2.0.yyp`, GameMaker 2024.14). Every versi
 | Version | How to build | Where it ends up |
 |---|---|---|
 | Windows | `powershell -File tools\compilar.ps1` | `build\windows` |
-| Browser | `powershell -File tools\compilar.ps1 browser`, then `python tools/pagina.py` | `web/`, which is what https://ju-adventures.helderzx.com serves (published on every push to `main` that changes it) |
+| Browser | `powershell -File tools\compilar.ps1 browser`, then `python tools/pagina.py` | `web/`, which is what https://ju-adventures.helderzx.com serves: the landing page, with the game in `web/jogo/` (published on every push to `main` that changes it) |
 | Android | From GameMaker, once the Android paths and the signing key are set in its preferences | |
 
 The project is one object and the scripts in `scripts/`. `extensions/ext_browser` is the only code outside GML: a few lines of JavaScript, used in the browser only, for what GameMaker cannot ask the browser (pixel density, touches in the order they happen, leaving the page). The game has no vibration and ignores the phone's camera cutout.
@@ -50,7 +50,7 @@ The project is one object and the scripts in `scripts/`. `extensions/ext_browser
 | `node tools/shots.js` | Takes pictures at any point of a course (needs Playwright) |
 | `python tools/gamemaker.py` | Rebuilds the GameMaker resources (sprites, sounds, object, scripts, room, project file) from `referencia/sprites.png`, the `.gml` files and the JavaScript in `extensions/`. Nothing in `sprites/` or any `.yy` is edited by hand |
 | `powershell -File tools\compilar.ps1 [browser]` | Compiles the GameMaker project for Windows or for the browser without opening GameMaker (needs a signed-in GameMaker) |
-| `python tools/pagina.py` | Turns the browser export into `web/`: page title, icons, install card, privacy page and the styles that make the game fill the screen |
+| `python tools/pagina.py` | Builds `web/`: the landing page from `pagina/site/` and, in `web/jogo/`, the browser export with its title, icons, install card and the styles that make the game fill the screen. `python tools/pagina.py entrada` redoes only the landing page |
 | `powershell -File tools\testar.ps1 -Sementes 7,11 -Onde windows` (or `browser`) | Plays whole games in four screen shapes in the GameMaker game and in the reference, and compares every step and every picture |
 | `node tools/prova.js` and `python tools/compara.py` | The pieces `testar.ps1` uses to compare the GameMaker game with the reference: generated courses, a whole game step by step, and a picture of each screen |
 

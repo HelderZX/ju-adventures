@@ -1,7 +1,9 @@
-"""Faz a pasta que vai para o site a partir do jogo que o GameMaker exporta para browser.
+"""Faz a pasta que vai para o site: a página de entrada, de pagina/site, e em jogo/ o jogo que o GameMaker
+exporta para browser.
 
     powershell -File tools\\compilar.ps1 browser
     python tools/pagina.py [pasta de destino, por omissão web]
+    python tools/pagina.py entrada     só a página de entrada; o jogo que está em web/jogo fica como está
 
 A página que o GameMaker escreve fica com o nome do jogo, o ícone, a ficha de instalação e as regras
 de estilo que fazem o jogo ocupar o ecrã todo. O resto da pasta é substituído.
@@ -16,7 +18,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MADE = ROOT / 'build/html5'
-EXTRA = [ROOT / 'pagina/manifest.webmanifest', ROOT / 'pagina/privacidade.html',
+SITE = ROOT / 'pagina/site'
+EXTRA = [ROOT / 'pagina/manifest.webmanifest',
          ROOT / 'referencia/icon-192.png', ROOT / 'referencia/icon-512.png']
 LOGO = next((ROOT / 'origem/sprites/spr_logo').glob('*.png'))
 
@@ -38,12 +41,23 @@ STYLE = """            html, body { height: 100%; overflow: hidden; background: 
                 justify-content: center; gap: 28px; background: #1f2f55; }
             #espera img { width: min(70vw, 612px, 90vh); image-rendering: pixelated; }
             /* A Julia a correr, com os quadros do próprio jogo */
-            #espera div { width: WAIT_Wpx; height: WAIT_Hpx; background: url(espera.png) 0 0 / auto 100%; image-rendering: pixelated;
+            #espera div { flex: none; --p: 3px; width: calc(WAIT_W * var(--p)); height: calc(WAIT_H * var(--p)); background: url(espera.png) 0 0 / calc(WAIT_ALL * var(--p)) 100%; image-rendering: pixelated;
                 animation: espera WAIT_Ts steps(WAIT_N) infinite; }
-            @keyframes espera { to { background-position: -WAIT_ALLpx 0; } }
+            @keyframes espera { to { background-position: calc(-WAIT_ALL * var(--p)) 0; } }
+            /* Num ecrã baixo o logótipo e a Julia encolhem juntos, sem cortar os quadros */
+            @media (max-height: 420px) { #espera { gap: 5vh; } #espera img { width: min(60vw, 100vh); } #espera div { --p: 2px; } }
+            @media (max-height: 240px) { #espera div { --p: 1px; } }
 """
 
 WAIT = """        <div id="espera"><img src="logo.png" alt="Julia's Adventures" /><div></div></div>
+        <script>
+            // Dentro da página de entrada a roda do rato continua a deslizar a página
+            window.addEventListener("wheel", function (e) {
+                if (window.parent === window || e.ctrlKey) return;
+                e.preventDefault(); e.stopImmediatePropagation();
+                window.parent.postMessage({ roda: e.deltaY }, location.origin);
+            }, { capture: true, passive: false });
+        </script>
 """
 
 
@@ -58,9 +72,19 @@ def strip(folder, scale):
     return out.resize((out.width * scale, h * scale), Image.NEAREST), len(frames), w * scale, h * scale
 
 
+def front(out):
+    """A página de entrada. Substitui tudo menos o jogo."""
+    out.mkdir(exist_ok=True)
+    for old in out.iterdir():
+        if old.name == 'jogo':
+            continue
+        shutil.rmtree(old) if old.is_dir() else old.unlink()
+    shutil.copytree(SITE, out, dirs_exist_ok=True)
+
+
 def build(out):
     moving, count, w, h = strip(ROOT / 'sprites/spr_player_run', 3)
-    style = STYLE.replace('WAIT_W', str(w)).replace('WAIT_H', str(h)).replace('WAIT_ALL', str(w * count)).replace('WAIT_N', str(count)).replace('WAIT_T', str(round(count * 0.08, 2)))
+    style = STYLE.replace('WAIT_W', str(w // 3)).replace('WAIT_H', str(h // 3)).replace('WAIT_ALL', str(w // 3 * count)).replace('WAIT_N', str(count)).replace('WAIT_T', str(round(count * 0.08, 2)))
     page = (MADE / 'index.html').read_text(encoding='utf-8')
     page = page.replace('<html lang="en">', '<html lang="pt">')
     page, n = re.subn(r' *<meta name ?="viewport"[^>]*/>\n', HEAD, page)
@@ -100,4 +124,10 @@ def build(out):
 
 
 if __name__ == '__main__':
-    build(Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / 'web')
+    if sys.argv[1:] == ['entrada']:
+        front(ROOT / 'web')
+    else:
+        site = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / 'web'
+        site.mkdir(parents=True, exist_ok=True)
+        build(site / 'jogo')
+        front(site)
